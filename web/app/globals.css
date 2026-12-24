@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 48rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+section { border-top: 1px solid; }
+.question { font-weight: 600; }
+.answer { white-space: pre-wrap; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+form { display: flex; gap: 0.5rem; }
+input { flex: 1; padding: 0.6rem; font: inherit; }
+button, select { padding: 0.4rem 0.8rem; font: inherit; cursor: pointer; margin-right: 0.5rem; }
+aside { border: 1px solid; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+[role="alert"] { color: #d33; font-weight: 600; }
