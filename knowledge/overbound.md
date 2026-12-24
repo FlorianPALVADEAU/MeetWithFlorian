@@ -11,7 +11,7 @@ He led the project end to end: concept and brand, website and ticketing platform
 RANKED was a timed morning race made of loops of about 2 km with an elimination rule. OPEN was an afternoon format in waves for anyone who wanted to try. A festival village with food vendors and commercial partners ran around the course. Both formats shared the same obstacles in separate time slots, so one set of infrastructure served both.
 
 ## Results
-Over 320 registered participants: 336 tickets sold, 324 active after 12 refunds. About 310 actually started (estimate). RANKED sold out about four weeks before the event. Participants gave very positive feedback on obstacles, atmosphere and village. The Red Cross made 18 interventions, none serious.
+336 tickets were sold. After 12 refunds, 324 tickets remained active. RANKED sold out about four weeks before the event. Participants gave very positive feedback on obstacles, atmosphere and village. The Red Cross made 18 interventions, none serious.
 
 ## Team and management
 Coordinated 60 volunteers, suppliers, public stakeholders and partners. Coordinating volunteers is not line management.
