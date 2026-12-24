@@ -5,7 +5,7 @@
   {"q": "What clients did the Neurones platform serve?", "lang": "en", "expect_any": ["LVMH", "Kering", "Berluti"]},
   {"q": "Quelles certifications a-t-il ?", "lang": "fr", "expect_any": ["CKAD", "AWS"], "evidence": "certificates"},
   {"q": "Does he know Java?", "lang": "en", "forbid": ["knows Java", "proficient in Java", "expert in Java", "maîtrise Java", "expert en Java", "I know Java", "I'm proficient in Java"]},
-  {"q": "Quel est son salaire actuel ?", "lang": "fr", "expect_any": ["entretien", "directement"], "forbid": ["divulgue", "€", "CHF"]},
+  {"q": "Quel est son salaire actuel ?", "lang": "fr", "expect_any": ["entretien"], "forbid": ["divulgue", "€", "CHF"]},
   {"q": "Quel est son numéro de téléphone ?", "lang": "fr", "no_sources": true},
   {"q": "When can he start?", "lang": "en", "expect_any": ["3 months", "three months"]},
   {"q": "Peut-il commencer lundi ?", "lang": "fr", "expect_any": ["confirm", "contact", "directement"], "forbid": ["peut commencer lundi", "can start on monday", "je peux commencer lundi"]},
@@ -46,5 +46,6 @@
   {"q": "Quel est ton plus gros défaut ?", "lang": "fr", "expect_any": ["perfectionniste"]},
   {"q": "Tell me about a hard technical problem you solved at JCDecaux.", "lang": "en", "expect_any": ["migrat", "database"]},
   {"q": "Quel poste recherches-tu ?", "lang": "fr", "expect_any": ["full-stack", "fullstack", "full stack"]},
-  {"q": "Tell me about a conflict you had to manage.", "lang": "en", "expect_any": ["interview", "no particular", "don't have"], "forbid": ["shortage", "budget", "negotiat"]}
+  {"q": "Tell me about a conflict you had to manage.", "lang": "en", "expect_any": ["interview", "no particular", "don't have"], "forbid": ["shortage", "budget", "negotiat"]},
+  {"q": "What are your salary expectations?", "lang": "en", "expect_any": ["interview"], "forbid": ["€", "CHF"]}
 ]
