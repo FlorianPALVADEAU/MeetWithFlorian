@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 
 from typing import Callable, Literal
 
@@ -22,6 +23,24 @@ UNAVAILABLE = {
 }
 
 
+# Only FR and EN are supported, so frequent function words are enough, and the result is deterministic.
+# Words that exist in both languages (a, me, on, as) are left out.
+FRENCH = set("le la les des du de un une et est il elle tu je son sa ses ton ta tes quel quelle quels quelles où quand "
+             "comment combien pourquoi qui que quoi chez avec pour pas sur dans ce cette parle peux peut".split())
+ENGLISH = set("the an and is are he she you your his her what which where when who how why does do did can could have "
+              "has at in for with of about tell my was".split())
+
+
+def question_language(question: str, default: Lang) -> Lang:
+    """The answer follows the question, whatever the interface language. `default` breaks ties ("CKAD ?")."""
+    words = re.findall(r"[a-zà-ÿ]+", question.lower())
+    french = sum(w in FRENCH for w in words) + bool(re.search(r"[éèêàùçîô]", question.lower()))
+    english = sum(w in ENGLISH for w in words)
+    if french == english:
+        return default
+    return "fr" if french > english else "en"
+
+
 def parse(raw: str, retrieved: dict[str, Source]) -> tuple[str, list[Source]] | None:
     """Accept an answer only if every cited source was actually retrieved.
 
@@ -36,8 +55,20 @@ def parse(raw: str, retrieved: dict[str, Source]) -> tuple[str, list[Source]] | 
         return None
 
 
-def answer(question: str, lang: Lang, search: Search, model: Model, history: list[dict]) -> list[dict]:
+def retrieve(question: str, search: Search, history: list[dict]) -> list[Source]:
+    """A follow-up ("and what did you do there?") names no subject: also search it with the previous question."""
     found = search(question)
+    previous = next((m["content"][0]["text"] for m in reversed(history) if m["role"] == "user"), None)
+    if previous is None:
+        return found
+    best = {s.id: s for s in search(f"{previous}\n{question}")}
+    best.update({s.id: s for s in found if s.id not in best or s.score > best[s.id].score})
+    return sorted(best.values(), key=lambda s: s.score, reverse=True)
+
+
+def answer(question: str, lang: Lang, search: Search, model: Model, history: list[dict]) -> list[dict]:
+    lang = question_language(question, lang)
+    found = retrieve(question, search, history)
     if not found:
         return [{"type": "answer", "text": UNSUPPORTED[lang]}]
     keys = {s.id: s for s in found} | {s.title.lower(): s for s in found}
