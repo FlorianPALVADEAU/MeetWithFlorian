@@ -2,7 +2,7 @@
 title: "Overbound Race"
 scene: medal
 ---
-Florian founded Overbound Race, an obstacle course race at the Saint-Quentin-en-Yvelines leisure park, near Paris. He created it in 2025 and held the first edition on 12 September 2026: over 320 participants, budget of up to €20,000, break-even reached.
+Florian founded Overbound Race, an obstacle course race at the Saint-Quentin-en-Yvelines leisure park, near Paris. He created it in 2025 and held the first edition on 12 September 2026: over 320 registered participants, budget of up to €20,000, break-even reached.
 
 ## His role
 He led the project end to end: concept and brand, website and ticketing platform, partner outreach and negotiation, obstacle sourcing and construction, safety coordination, volunteer organisation, budget and event day.
@@ -11,7 +11,7 @@ He led the project end to end: concept and brand, website and ticketing platform
 RANKED was a timed morning race made of loops of about 2 km with an elimination rule. OPEN was an afternoon format in waves for anyone who wanted to try. A festival village with food vendors and commercial partners ran around the course. Both formats shared the same obstacles in separate time slots, so one set of infrastructure served both.
 
 ## Results
-336 tickets sold, 324 active after 12 refunds, about 310 starters (estimate). RANKED sold out about four weeks before the event. Participants gave very positive feedback on obstacles, atmosphere and village. The Red Cross made 18 interventions, none serious.
+Over 320 registered participants: 336 tickets sold, 324 active after 12 refunds. About 310 actually started (estimate). RANKED sold out about four weeks before the event. Participants gave very positive feedback on obstacles, atmosphere and village. The Red Cross made 18 interventions, none serious.
 
 ## Team and management
 Coordinated 60 volunteers, suppliers, public stakeholders and partners. Coordinating volunteers is not line management.
