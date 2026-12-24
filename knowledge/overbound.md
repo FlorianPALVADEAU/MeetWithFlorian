@@ -12,3 +12,6 @@ Coordinated 60 volunteers, suppliers, public stakeholders and partners. Coordina
 
 ## Difficulties and lessons
 Too few volunteers, setup started too late, too much dependence on the founder. Lesson: plan operational capacity early and name owners.
+
+## Next edition
+A second edition is in preparation.
