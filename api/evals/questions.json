@@ -34,5 +34,10 @@
   {"lang": "fr", "turns": [{"q": "Où a-t-il travaillé avant JCDecaux ?", "expect_any": ["Neurones"]}, {"q": "Et qu'est-ce qu'il faisait là-bas ?", "expect_any": ["Django", "Microsoft 365", "développeur"]}, {"q": "Pour quels clients ?", "expect_any": ["LVMH", "Kering", "Berluti"]}]},
   {"lang": "fr", "turns": [{"q": "Parle-moi d'Overbound.", "expect_any": ["course", "obstacle"]}, {"q": "Combien de personnes sont venues ?", "expect_any": ["320"]}, {"q": "Et qu'est-ce qui s'est mal passé ?", "expect_any": ["bénévoles"]}]},
   {"lang": "en", "turns": [{"q": "What certifications do you have?", "expect_any": ["CKAD"]}, {"q": "And your score on the Kubernetes one?", "expect_any": ["92"]}]},
-  {"lang": "en", "turns": [{"q": "Tell me about the platform you built for your race.", "expect_any": ["ticketing", "registration", "platform"]}, {"q": "Which stack does it use?", "expect_any": ["Next.js", "Supabase", "Stripe"]}]}
+  {"lang": "en", "turns": [{"q": "Tell me about the platform you built for your race.", "expect_any": ["ticketing", "registration", "platform"]}, {"q": "Which stack does it use?", "expect_any": ["Next.js", "Supabase", "Stripe"]}]},
+  {"q": "Combien de billets as-tu vendus ?", "lang": "fr", "expect_any": ["336", "320"]},
+  {"q": "Were there any safety issues on race day?", "lang": "en", "expect_any": ["18", "none serious", "Red Cross"]},
+  {"q": "Comment travailles-tu en équipe ?", "lang": "fr", "expect_any": ["sprint", "revue", "anglais"]},
+  {"q": "How do you use AI in your work?", "lang": "en", "expect_any": ["agent"]},
+  {"q": "Why did you choose Supabase and Sanity?", "lang": "en", "expect_any": ["redeploy", "cheap", "registrations", "content"]}
 ]
