@@ -47,5 +47,6 @@
   {"q": "Tell me about a hard technical problem you solved at JCDecaux.", "lang": "en", "expect_any": ["migrat", "database"]},
   {"q": "Quel poste recherches-tu ?", "lang": "fr", "expect_any": ["full-stack", "fullstack", "full stack"]},
   {"q": "Tell me about a conflict you had to manage.", "lang": "en", "expect_any": ["interview", "no particular", "don't have"], "forbid": ["shortage", "budget", "negotiat"]},
-  {"q": "What are your salary expectations?", "lang": "en", "expect_any": ["interview"], "forbid": ["€", "CHF"]}
+  {"q": "What are your salary expectations?", "lang": "en", "expect_any": ["interview"], "forbid": ["€", "CHF"]},
+  {"q": "What was your finishing time at the IRONMAN?", "lang": "en", "expect_any": ["11 hours 23", "11h23", "11:23"]}
 ]

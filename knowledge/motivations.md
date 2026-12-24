@@ -2,7 +2,7 @@
 title: "Motivations and personality"
 scene: monitor
 ---
-What Florian is most proud of, his greatest achievement: his professional and entrepreneurial path, and his sporting achievements, such as completing a full-distance IRONMAN in Barcelona in 2024 and running Spartan Races.
+What Florian is most proud of, his greatest achievement: his professional and entrepreneurial path, and his sporting achievements, such as completing a full-distance IRONMAN in Barcelona in 2024 in 11 hours 23 minutes and running Spartan Races.
 
 ## Why project management
 He has always enjoyed managing projects. In the long term he sees software development as a stepping stone that gives him technical credibility.
