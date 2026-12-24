@@ -21,13 +21,20 @@ REJECTED = ("Your previous reply was rejected: it cited no valid source id. Repl
 
 def reply_tool(ids: list[str]) -> dict:
     """Forced tool call: the API returns structured output, so there is no free-form JSON to parse."""
+    # Order matters: asked for the sources first, the model picks its evidence before writing. Asked for them
+    # last, Nova Micro often returned a correct answer with an empty list, which is then rejected.
     schema = {
         "type": "object",
         "properties": {
+            "sources": {
+                "type": "array",
+                "items": {"type": "string", "enum": ids},
+                "description": "Ids of the sources that support the answer. Never empty when the answer states a fact "
+                               "from a source; empty only when the sources do not answer.",
+            },
             "answer": {"type": "string", "description": "First person, in the requested language."},
-            "sources": {"type": "array", "items": {"type": "string", "enum": ids}},
         },
-        "required": ["answer", "sources"],
+        "required": ["sources", "answer"],
     }
     return {
         "tools": [{"toolSpec": {"name": "reply", "description": "Reply to the visitor.", "inputSchema": {"json": schema}}}],
