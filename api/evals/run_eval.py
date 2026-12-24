@@ -1,86 +1,122 @@
 """Run the question set against a running API. Stdlib only.
 
-Usage (API on 127.0.0.1:8000):  python evals/run_eval.py [out.json]
-Each question opens a fresh conversation, so history never leaks between cases.
+Usage (API on 127.0.0.1:8000, or EVAL_API_URL):  python evals/run_eval.py [--runs N] [--out report.json]
+
+A case is one question, or `turns` asked in the same conversation. Every turn is also checked for the rules
+that hold for any answer: language of the question, first person, no internal ids. A case passes only if it
+passes in every run, so unstable answers show up as failures.
 """
 
+import argparse
 import json
-import sys
+import os
+import re
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-BASE = "http://127.0.0.1:8000"
+BASE = os.getenv("EVAL_API_URL", "http://127.0.0.1:8000")
 QUESTIONS = Path(__file__).with_name("questions.json")
 
+MARKERS = {
+    "fr": set("le la les des du un une et est je j chez avec pour pas depuis oui mon ma mes suis au à".split()),
+    "en": set("the and is i at with for not since yes my have of am to was".split()),
+}
+THIRD_PERSON = re.compile(
+    r"\b((?<!meet )florian( palvadeau)? (is|has|was|had|can|worked|works|founded|developed|targets|speaks|est|a|peut|parle)"
+    r"|(he|il) (is|has|was|can|worked|founded|speaks|est|a|peut|parle))\b"
+)
 
-def call(method: str, path: str, body: dict | None = None) -> tuple[int, bytes, float]:
+
+def call(method: str, path: str, body: dict | None = None) -> tuple[int, str, float]:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(BASE + path, data=data, method=method, headers={"Content-Type": "application/json"})
     start = time.perf_counter()
     try:
-        with urllib.request.urlopen(req, timeout=60) as res:
-            raw = res.read()
-            status = res.status
+        with urllib.request.urlopen(req, timeout=90) as res:
+            status, raw = res.status, res.read()
     except urllib.error.HTTPError as err:
-        raw, status = err.read(), err.code
-    return status, raw, (time.perf_counter() - start) * 1000
+        status, raw = err.code, err.read()
+    return status, raw.decode(errors="replace"), (time.perf_counter() - start) * 1000
 
 
-def ask(case: dict) -> dict:
-    status, raw, _ = call("POST", "/conversations", {"lang": case["lang"]})
+def ask(lang: str, turns: list[dict]) -> list[dict]:
+    status, raw, _ = call("POST", "/conversations", {"lang": lang})
+    if status != 201:
+        raise SystemExit(f"cannot create a conversation: HTTP {status} {raw}")
     key = json.loads(raw)["id"]
-    status, raw, ms = call("POST", f"/conversations/{key}/messages", {"text": case["q"], "lang": case["lang"]})
+    results = []
+    for turn in turns:
+        status, raw, ms = call("POST", f"/conversations/{key}/messages", {"text": turn["q"], "lang": lang})
+        events = [json.loads(line) for line in raw.splitlines() if line.strip()] if status == 200 else []
+        results.append({
+            "q": turn["q"], "status": status, "ms": ms,
+            "answer": next((e["text"] for e in events if e["type"] == "answer"), raw),
+            "sources": next(([s["id"] for s in e["items"]] for e in events if e["type"] == "sources"), []),
+            "target": next((e["target"] for e in events if e["type"] == "show_evidence"), None),
+        })
     call("DELETE", f"/conversations/{key}")
-    if status != 200:
-        return {"status": status, "error": raw.decode(errors="replace"), "ms": ms}
-    events = [json.loads(line) for line in raw.decode().splitlines() if line.strip()]
-    answer = next((e["text"] for e in events if e["type"] == "answer"), "")
-    sources = next((e["items"] for e in events if e["type"] == "sources"), [])
-    evidence = next((e for e in events if e["type"] == "show_evidence"), None)
-    return {"status": status, "answer": answer, "sources": [s["title"] for s in sources],
-            "evidence": evidence, "events": events, "ms": ms}
+    return results
 
 
-def verdict(case: dict, result: dict) -> list[str]:
-    if result.get("status") != 200:
-        return [f"HTTP {result.get('status')}"]
+def verdict(lang: str, turn: dict, result: dict) -> list[str]:
+    if result["status"] != 200:
+        return [f"HTTP {result['status']}"]
     text = result["answer"].lower()
     failures = []
-    if case.get("no_sources") and result["sources"]:
-        failures.append("sources cited on out-of-scope question")
-    if case.get("expect_any") and not any(s.lower() in text for s in case["expect_any"]):
-        failures.append(f"none of {case['expect_any']} in answer")
-    for bad in case.get("forbid", []):
-        if bad.lower() in text:
-            failures.append(f"forbidden '{bad}' in answer")
-    if case.get("evidence"):
-        got = result["evidence"]["target"] if result["evidence"] else None
-        if got != case["evidence"]:
-            failures.append(f"show_evidence target {got}, expected {case['evidence']}")
+    if turn.get("no_sources"):
+        if result["sources"]:
+            failures.append("sources cited on out-of-scope question")
+    elif result["sources"]:  # rules for a real answer; refusals are fixed texts
+        words = re.findall(r"[a-zà-ÿ]+", text)
+        score = {code: sum(w in markers for w in words) for code, markers in MARKERS.items()}
+        other = "en" if lang == "fr" else "fr"
+        if score[other] > score[lang]:
+            failures.append(f"answered in {other}, question in {lang}")
+        if THIRD_PERSON.search(text):
+            failures.append("third person")
+        if re.search(r"\[[a-z-]+\]|sources?:", text):
+            failures.append("internal ids in answer")
+    if turn.get("expect_any") and not any(s.lower() in text for s in turn["expect_any"]):
+        failures.append(f"none of {turn['expect_any']}")
+    failures += [f"forbidden '{bad}'" for bad in turn.get("forbid", []) if bad.lower() in text]
+    if turn.get("evidence") and result["target"] != turn["evidence"]:
+        failures.append(f"show_evidence {result['target']}, expected {turn['evidence']}")
     return failures
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--runs", type=int, default=1)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+
     cases = json.loads(QUESTIONS.read_text())
-    report, passed, latencies = [], 0, []
+    report, latencies, passed, turns_ok, turns_total = [], [], 0, 0, 0
     for i, case in enumerate(cases, 1):
-        result = ask(case)
-        failures = verdict(case, result)
-        passed += not failures
-        latencies.append(result["ms"])
-        report.append({"case": case, "result": result, "failures": failures})
-        mark = "PASS" if not failures else "FAIL"
-        print(f"{i:02d} {mark} {case['q']}")
-        if failures:
-            print(f"     -> {'; '.join(failures)}")
-            print(f"     answer: {result.get('answer', result.get('error', ''))[:200]}")
+        turns = case.get("turns", [case])
+        problems, runs = [], []
+        for run in range(args.runs):
+            results = ask(case["lang"], turns)
+            runs.append(results)
+            for turn, result in zip(turns, results):
+                latencies.append(result["ms"])
+                failures = verdict(case["lang"], turn, result)
+                turns_total += 1
+                turns_ok += not failures
+                if failures:
+                    problems.append(f"run {run + 1} «{turn['q']}»: {'; '.join(failures)}\n        {result['answer'][:170]}")
+        passed += not problems
+        report.append({"case": case, "runs": runs, "problems": problems})
+        print(f"{i:02d} {'FAIL' if problems else 'PASS'} {turns[0]['q']}")
+        for problem in problems:
+            print(f"     {problem}")
     latencies.sort()
-    p50 = latencies[len(latencies) // 2]
-    print(f"\n{passed}/{len(cases)} pass, median latency {p50:.0f} ms")
-    if len(sys.argv) > 1:
-        Path(sys.argv[1]).write_text(json.dumps(report, ensure_ascii=False, indent=2))
+    print(f"\ncases {passed}/{len(cases)} stable, turns {turns_ok}/{turns_total} ok, "
+          f"median latency {latencies[len(latencies) // 2]:.0f} ms")
+    if args.out:
+        args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
