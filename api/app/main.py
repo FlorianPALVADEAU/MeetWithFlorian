@@ -8,8 +8,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import knowledge
-from .answer import Lang, answer
-from .model import build_model
+from .answer import answer, cite
+from .knowledge import Lang
+from .model import build_model, said
+from .suggestions import find, following, suggest
 
 SESSION_TTL = 30 * 60
 MAX_SESSIONS = 200
@@ -38,13 +40,20 @@ def purge():
         del sessions[key]
 
 
+@app.get("/suggestions")
+def suggestions(lang: Lang = "fr", conversation: str | None = None):
+    """The first questions, or the next ones of a conversation (the visitor changed the language of the page)."""
+    session = sessions.get(conversation)
+    return suggest(lang, said(session["history"]), session["topic"]) if session else suggest(lang)
+
+
 @app.post("/conversations", status_code=201)
 def create(body: NewConversation):
     purge()
     if len(sessions) >= MAX_SESSIONS:
         raise HTTPException(429, "Too many sessions")
     key = uuid.uuid4().hex
-    sessions[key] = {"lang": body.lang, "history": [], "count": 0, "seen": time.monotonic()}
+    sessions[key] = {"lang": body.lang, "history": [], "topic": None, "count": 0, "seen": time.monotonic()}
     return {"id": key}
 
 
@@ -57,18 +66,34 @@ def send(key: str, body: Message):
     today = time.strftime("%Y-%m-%d")
     if usage["day"] != today:
         usage.update(day=today, count=0)
-    if session["count"] >= MAX_MESSAGES or usage["count"] >= DAILY_CAP:
-        raise HTTPException(429, "Message limit reached")
+    lang = body.lang or session["lang"]
+    before = said(session["history"])
+    ready = following(body.text, lang, session["topic"], before) or find(body.text, lang)
+    if ready and ready[0][f"{ready[1]}_answer"] in before:
+        ready = None  # asked again: the model says it differently
+    if session["count"] >= MAX_MESSAGES:
+        raise HTTPException(429, "session_limit")
+    if not ready and usage["count"] >= DAILY_CAP:  # approved answers cost nothing, so they always work
+        raise HTTPException(429, "daily_limit")
     session["count"] += 1
-    usage["count"] += 1
     session["seen"] = time.monotonic()
 
     # Events are sent only once the references are validated.
-    events = answer(body.text, body.lang or session["lang"], knowledge.search, model, session["history"][-4:])
+    if ready:
+        entry, spoken = ready
+        cited = [knowledge.document(entry["topic"])] if "topic" in entry else []
+        events = cite(entry[f"{spoken}_answer"], spoken, cited)
+    else:
+        usage["count"] += 1
+        events = answer(body.text, lang, knowledge.search, model, session["history"])
     session["history"] += [
         {"role": "user", "content": [{"text": body.text}]},
         {"role": "assistant", "content": [{"text": events[0]["text"]}]},
     ]
+    session["topic"] = next((e["items"][0]["id"] for e in events if e["type"] == "sources"), session["topic"])
+    more = session["count"] < MAX_MESSAGES  # at the limit, an empty list removes the buttons
+    items = suggest(events[0]["lang"], said(session["history"]), session["topic"]) if more else []
+    events.append({"type": "suggestions", "items": items})
     return StreamingResponse((json.dumps(e) + "\n" for e in events), media_type="application/x-ndjson")
 
 
@@ -77,7 +102,7 @@ def source(source_id: str):
     found = knowledge.document(source_id)
     if found is None:
         raise HTTPException(404, "Unknown source")
-    return found
+    return {"id": found.id, "title": found.title, "body": found.passage, "link": found.link}
 
 
 @app.delete("/conversations/{key}", status_code=204)
