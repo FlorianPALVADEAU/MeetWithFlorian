@@ -1,57 +1,36 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { call, newConversation, type Lang, type StreamEvent } from "../api";
 
-type Lang = "fr" | "en";
-type Event = {
-  type: string;
-  text?: string;
-  items?: { id: string; title: string }[];
-  target?: string;
-  sourceId?: string;
-};
 type Exchange = {
   question: string;
   lang: Lang;
-  events: Event[];
+  events: StreamEvent[];
   raw: string;
   ms: number;
   reopened: boolean;
   error?: string;
 };
-type Sheet = { turn: number; id: string; title: string; body: string; link: string };
+type Sheet = { turn: number; id: string; title: string; body: string; link: string | null };
 
-class HttpError extends Error {
-  constructor(public status: number, detail: string) {
-    super(`HTTP ${status} : ${detail}`);
-  }
-}
-
-async function call(path: string, init?: RequestInit) {
-  const response = await fetch(`/api${path}`, init);
-  if (!response.ok) {
-    const text = await response.text();
-    let detail = text || response.statusText;
-    try {
-      const json = JSON.parse(text).detail;
-      detail = typeof json === "string" ? json : JSON.stringify(json);
-    } catch {} // not JSON (e.g. the proxy could not reach the API)
-    throw new HttpError(response.status, detail);
-  }
-  return response;
-}
-
-const post = (path: string, body: unknown) =>
-  call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-
-export default function Page() {
+export default function Console() {
   const [lang, setLang] = useState<Lang>("fr");
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sheet, setSheet] = useState<Sheet | null>(null);
-  const conversation = useRef<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [conversation] = useState(newConversation);
+
+  useEffect(() => {
+    let current = true;
+    conversation.suggestions(lang)
+      .then((items) => current && setSuggestions(items))
+      .catch((e) => current && setError(`Suggestions : ${(e as Error).message}`));
+    return () => { current = false; };
+  }, [lang]);
 
   async function openSheet(turn: number, id: string) {
     setError("");
@@ -63,28 +42,20 @@ export default function Page() {
     }
   }
 
-  async function send() {
-    const question = text.trim();
+  async function send(input: string) {
+    const question = input.trim();
     if (!question || busy) return;
     setBusy(true);
     setError("");
     const exchange: Exchange = { question, lang, events: [], raw: "", ms: 0, reopened: false };
     const started = performance.now();
     try {
-      const start = async () => (await (await post("/conversations", { lang })).json()).id as string;
-      const message = () => post(`/conversations/${conversation.current}/messages`, { text: question, lang });
-      conversation.current ??= await start();
-      const response = await message().catch(async (e) => {
-        if (e.status !== 404) throw e; // session expired: open a new one once
-        exchange.reopened = true;
-        conversation.current = await start();
-        return message();
-      });
-      exchange.raw = (await response.text()).trim();
-      exchange.events = exchange.raw.split("\n").map((line) => JSON.parse(line));
+      Object.assign(exchange, await conversation.send(question, lang));
+      const next = exchange.events.find((e) => e.type === "suggestions");
+      if (next) setSuggestions(next.items);
       setText("");
     } catch (e) {
-      exchange.error = (e as Error).message;
+      exchange.error = (e as Error).message; // the last suggestions stay available
     }
     exchange.ms = Math.round(performance.now() - started);
     setExchanges((all) => [...all, exchange]);
@@ -94,15 +65,14 @@ export default function Page() {
   async function reset() {
     setBusy(true);
     setError("");
-    const id = conversation.current;
-    conversation.current = null;
     setExchanges([]);
     setSheet(null);
     setText("");
     try {
-      if (id) await call(`/conversations/${id}`, { method: "DELETE" });
+      await conversation.close();
+      setSuggestions(await conversation.suggestions(lang));
     } catch (e) {
-      setError(`Suppression de la session : ${(e as Error).message}`);
+      setError(`Nouvelle conversation : ${(e as Error).message}`);
     }
     setBusy(false);
   }
@@ -166,7 +136,14 @@ export default function Page() {
 
       {busy && <p>En cours…</p>}
       {error && <p role="alert">{error}</p>}
-      <form onSubmit={(e) => { e.preventDefault(); send(); }}>
+      {suggestions.length > 0 && (
+        <div className="suggestions" role="group" aria-label="Questions suggérées">
+          {suggestions.map((s) => (
+            <button key={s} onClick={() => send(s)} disabled={busy}>{s}</button>
+          ))}
+        </div>
+      )}
+      <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
         <input value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="Question" aria-label="Question" />
         <button disabled={busy}>Envoyer</button>
       </form>

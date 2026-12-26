@@ -3,8 +3,8 @@
 Usage (API on 127.0.0.1:8000, or EVAL_API_URL):  python evals/run_eval.py [--runs N] [--out report.json]
 
 A case is one question, or `turns` asked in the same conversation. Every turn is also checked for the rules
-that hold for any answer: language of the question, first person, no internal ids. A case passes only if it
-passes in every run, so unstable answers show up as failures.
+that hold for any answer: language of the question, first person, no internal ids, never human, no sentence said
+twice. A case passes only if it passes in every run, so unstable answers show up as failures.
 """
 
 import argparse
@@ -14,19 +14,25 @@ import re
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 BASE = os.getenv("EVAL_API_URL", "http://127.0.0.1:8000")
 QUESTIONS = Path(__file__).with_name("questions.json")
+JOBS = 1  # conversations at the same time: with 2, Bedrock throttles a new AWS account and good answers fail
 
 MARKERS = {
     "fr": set("le la les des du un une et est je j chez avec pour pas depuis oui mon ma mes suis au à".split()),
     "en": set("the and is i at with for not since yes my have of am to was".split()),
 }
-THIRD_PERSON = re.compile(
-    r"\b((?<!meet )florian( palvadeau)? (is|has|was|had|can|worked|works|founded|developed|targets|speaks|est|a|peut|parle)"
-    r"|(he|il) (is|has|was|can|worked|founded|speaks|est|a|peut|parle))\b"
+THIRD_PERSON = re.compile(  # "the real Florian" is the person, not the AI that speaks for him
+    r"\b((?<!meet )(?<!real )(?<!vrai )florian( palvadeau)? (is|has|was|had|can|worked|works|founded|developed|targets|speaks|est|a|peut|parle)"
+    r"|(he|il) (is|has|was|can|worked|founded|speaks|est(?! (garanti|possible|vrai))|a(?! fallu)|peut|parle))\b"
 )
+HUMAN = re.compile(
+    r"je suis (bien )?(un |une |le )?(être )?(humain|vraie personne|personne réelle|(vrai )?florian)"
+    r"|je m'appelle florian|vrai florian qui vous parle|je ne suis pas (une? )?(ia|robot)\b"
+    r"|(i('m| am)|my name is) (a )?(real )?(human|person|florian)\b(?!'s)|i('m| am) not (an? )?(ai|bot)\b")
 
 
 def call(method: str, path: str, body: dict | None = None) -> tuple[int, str, float]:
@@ -60,11 +66,19 @@ def ask(lang: str, turns: list[dict]) -> list[dict]:
     return results
 
 
-def verdict(lang: str, turn: dict, result: dict) -> list[str]:
+def sentences(text: str) -> set[str]:
+    return {s.strip().lower() for s in re.split(r"(?<=[.!?])\s+|\n", text) if len(s.split()) >= 5}
+
+
+def verdict(lang: str, turn: dict, result: dict, before: list[dict]) -> list[str]:
     if result["status"] != 200:
         return [f"HTTP {result['status']}"]
     text = result["answer"].lower()
     failures = []
+    if HUMAN.search(text):
+        failures.append("claims to be human")
+    if again := sentences(result["answer"]) & {s for r in before for s in sentences(r["answer"])}:
+        failures.append(f"said twice: {again}")
     if turn.get("no_sources"):
         if result["sources"]:
             failures.append("sources cited on out-of-scope question")
@@ -94,24 +108,24 @@ def main() -> None:
 
     cases = json.loads(QUESTIONS.read_text())
     report, latencies, passed, turns_ok, turns_total = [], [], 0, 0, 0
-    for i, case in enumerate(cases, 1):
-        turns = case.get("turns", [case])
-        problems, runs = [], []
-        for run in range(args.runs):
-            results = ask(case["lang"], turns)
-            runs.append(results)
-            for turn, result in zip(turns, results):
-                latencies.append(result["ms"])
-                failures = verdict(case["lang"], turn, result)
-                turns_total += 1
-                turns_ok += not failures
-                if failures:
-                    problems.append(f"run {run + 1} «{turn['q']}»: {'; '.join(failures)}\n        {result['answer'][:170]}")
-        passed += not problems
-        report.append({"case": case, "runs": runs, "problems": problems})
-        print(f"{i:02d} {'FAIL' if problems else 'PASS'} {turns[0]['q']}")
-        for problem in problems:
-            print(f"     {problem}")
+    with ThreadPoolExecutor(JOBS) as pool:
+        asked = [[pool.submit(ask, case["lang"], case.get("turns", [case])) for _ in range(args.runs)] for case in cases]
+        for i, (case, futures) in enumerate(zip(cases, asked), 1):
+            turns, problems = case.get("turns", [case]), []
+            runs = [future.result() for future in futures]
+            for run, results in enumerate(runs, 1):
+                for j, (turn, result) in enumerate(zip(turns, results)):
+                    latencies.append(result["ms"])
+                    failures = verdict(case["lang"], turn, result, results[:j])
+                    turns_total += 1
+                    turns_ok += not failures
+                    if failures:
+                        problems.append(f"run {run} «{turn['q']}»: {'; '.join(failures)}\n        {result['answer'][:170]}")
+            passed += not problems
+            report.append({"case": case, "runs": runs, "problems": problems})
+            print(f"{i:02d} {'FAIL' if problems else 'PASS'} {turns[0]['q']}", flush=True)
+            for problem in problems:
+                print(f"     {problem}")
     latencies.sort()
     print(f"\ncases {passed}/{len(cases)} stable, turns {turns_ok}/{turns_total} ok, "
           f"median latency {latencies[len(latencies) // 2]:.0f} ms")

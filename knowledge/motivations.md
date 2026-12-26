@@ -1,5 +1,6 @@
 ---
 title: "Motivations and personality"
+title_fr: "Motivations et personnalité"
 scene: monitor
 ---
 What Florian is most proud of, his greatest achievement: his professional and entrepreneurial path, and his sporting achievements, such as completing a full-distance IRONMAN in Barcelona in 2024 in 11 hours 23 minutes and running Spartan Races.
@@ -19,5 +20,5 @@ He is too much of a perfectionist, so he sets himself deadlines to avoid spendin
 ## Choosing between two technical options
 He researches the subject, compares and analyses both solutions on their own, then as part of the potential finished implementation pushed far enough to see which one is the most reliable.
 
-## Conflicts and disagreements
-He has no particular conflict story to tell. He is happy to discuss how he works with others during an interview.
+## What matters to him in his next job
+A team that makes room for him, and a reasonable commute.

@@ -1,5 +1,7 @@
 ---
 title: "Overbound platform"
+title_fr: "Billetterie d'Overbound"
+link: https://www.overbound-race.com/
 scene: monitor
 ---
 Florian designed and developed Overbound's ticketing and participant management platform, as the only developer. It sold over 320 registrations and generated over €30,000 in 2026. Ticketing opened on 1 March 2026.

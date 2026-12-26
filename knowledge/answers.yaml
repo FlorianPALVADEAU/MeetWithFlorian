@@ -1,0 +1,738 @@
+# Approved answers to the ready-made questions. The page serves them word for word: no AI model is called.
+# - Order is priority: the first question of each topic is offered first.
+# - `topic` is the sheet (knowledge/<topic>.md) shown as the source. Every fact must be in the sheets.
+# - Without a `topic`, the entry is small talk: it is never offered as a button and shows no source.
+# - An answer must be clear without its question: it also serves as the next step when a visitor says "tell me more".
+# - No answer may repeat a sentence of another one: a visitor can click through all of them in a row.
+# - `fr_also` and `en_also` (optional) are other ways to type the same question. They are never offered as buttons.
+# Edits are live at once, without a restart. `uv run pytest` checks the rules above.
+
+- topic: profil
+  fr: Parle-moi de toi
+  fr_also: ["Parlez-moi de vous", "Présente-toi", "Présentez-vous", "Qui es-tu ?", "Qui êtes-vous ?",
+    "Quel est ton parcours ?", "Quel est votre parcours ?"]
+  fr_answer: >-
+    Je suis développeur full-stack, avec plus de quatre ans d'expérience. La semaine, je construis des outils internes
+    chez JCDecaux. À côté, j'ai fondé Overbound, une course d'obstacles que j'ai montée de zéro. Et quand je lâche le
+    clavier, je reste rarement immobile : muscu, VTT de descente, ski, et un IRONMAN au compteur. Le fil rouge, c'est
+    que j'aime partir d'une idée et la voir exister pour de vrai.
+  en: Tell me about yourself
+  en_also: ["Tell me about you", "Introduce yourself", "Who are you?", "What is your background?"]
+  en_answer: >-
+    I'm a full-stack developer with over four years of experience. During the week I build internal tools at JCDecaux.
+    On the side, I founded Overbound, an obstacle race I started from nothing. And away from the keyboard I rarely sit
+    still: strength training, downhill mountain biking, skiing, and one IRONMAN so far. The common thread is simple: I
+    like taking an idea and making it real.
+
+- topic: overbound
+  fr: C'est quoi, Overbound ?
+  fr_also: ["Parle-moi d'Overbound", "Parlez-moi d'Overbound", "Qu'est-ce qu'Overbound ?", "Parle-moi de ta course",
+    "Parlez-moi de votre course", "Tu peux me parler de ta course ?", "C'est quoi, ta course ?"]
+  fr_answer: >-
+    Overbound, c'est ma course d'obstacles, à l'Île de Loisirs de Saint-Quentin-en-Yvelines, près de Paris. La première
+    édition a eu lieu le 12 septembre 2026. Le matin, un format chronométré avec élimination. L'après-midi, un format
+    ouvert à tous ceux qui voulaient essayer. Et autour, un village avec de quoi manger et des partenaires. Plus de 320
+    personnes se sont inscrites, et on a atteint l'équilibre dès la première année. La deuxième édition est déjà en
+    préparation.
+  en: What is Overbound?
+  en_also: ["What's Overbound?", "Tell me about Overbound", "Tell me about your race"]
+  en_answer: >-
+    Overbound is my obstacle race, held at the Saint-Quentin-en-Yvelines leisure park, near Paris. The first edition
+    took place on 12 September 2026: a timed format with eliminations in the morning, an open one in the afternoon for
+    anyone who wanted to try, and a village with food and partners around the course. Over 320 people registered, and it
+    broke even in its first year. The second edition is already in the works.
+
+- topic: jcdecaux
+  fr: Que fais-tu chez JCDecaux ?
+  fr_also: ["Que faites-vous chez JCDecaux ?", "Parle-moi de ton travail chez JCDecaux"]
+  fr_answer: >-
+    J'automatise ce qui prend du temps aux équipes informatiques, pour des entités réparties dans plus de 30 pays. Au
+    quotidien, ça veut dire deux applications internes, utilisées chaque jour par plus de 1 000 collaborateurs, et des
+    échanges en anglais avec des équipes de 13 pays. J'y suis entré en alternance en 2023, pendant mon Master, et j'y
+    suis resté comme ingénieur logiciel.
+  en: What do you do at JCDecaux?
+  en_also: ["Tell me about your work at JCDecaux", "Tell me about your job"]
+  en_answer: >-
+    I automate the things that eat up IT teams' time, for entities spread across more than 30 countries. Day to day,
+    that means two internal applications that over 1,000 colleagues use every day, and working in English with teams in
+    13 countries. I joined as an apprentice in 2023, during my Master's degree, and stayed on as a software engineer.
+
+- topic: overbound
+  fr: Pourquoi as-tu créé Overbound ?
+  fr_also: ["Pourquoi avez-vous créé Overbound ?", "Pourquoi Overbound ?"]
+  fr_answer: >-
+    Tout est parti des courses auxquelles je participais. Certains organisateurs arrivaient à transmettre une vraie
+    énergie, une vraie émotion, et je me suis dit que j'avais quelque chose à faire, moi aussi. Tellement de gens ne
+    savent pas de quoi leur corps est capable ! Une course d'obstacles, c'est parfait pour le découvrir : chacun se
+    mesure à son propre niveau. Et puis j'avais toujours eu envie de créer quelque chose de mes propres mains.
+  en: Why did you create Overbound?
+  en_also: ["Why did you start Overbound?", "Why Overbound?"]
+  en_answer: >-
+    It started with the races I was running myself. Some organisers managed to pass on real energy, real emotion, and I
+    thought: I have something to bring here too. So many people have no idea what their body can do! An obstacle race is
+    a great way to find out, because everyone takes it on at their own level. And I had always wanted to build something
+    with my own hands.
+
+- topic: jcdecaux
+  fr: À quoi servent tes applications chez JCDecaux ?
+  fr_also: ["À quoi servent vos applications chez JCDecaux ?"]
+  fr_answer: >-
+    Mon application principale automatise des tâches qui reviennent sans arrêt dans une équipe informatique : Active
+    Directory, environnements Kubernetes, serveurs, DNS, Office 365. Je l'ai conçue et je la développe presque seul
+    depuis trois ans ; elle dépasse aujourd'hui les 300 000 lignes de code. Mais mon rôle ne s'arrête pas là : je
+    recueille les retours des équipes qui s'en servent, et je fais évoluer l'outil avec elles. Son nom, lui, reste
+    confidentiel.
+  en: What are your applications at JCDecaux for?
+  en_answer: >-
+    My main application automates tasks that come back all the time in an IT team: Active Directory, Kubernetes
+    environments, servers, DNS, Office 365. I designed it and have been building it almost alone for three years; it's
+    now over 300,000 lines of code. My job doesn't end there, though: I gather feedback from the teams who use it, and
+    shape what comes next with them. Its name has to stay confidential.
+
+- topic: formation
+  fr: Comment es-tu arrivé au code ?
+  fr_also: ["Comment êtes-vous arrivé au code ?", "Pourquoi es-tu devenu développeur ?",
+    "Pourquoi êtes-vous devenu développeur ?"]
+  fr_answer: >-
+    Je suis arrivé au code par hasard ! À la base, je voulais être designer. Plus jeune, je touchais à tout : Photoshop,
+    Illustrator, la 3D. Je suis entré à l'IIM pour ça, et la première année, on y goûte un peu à tout, développement
+    compris. J'ai complètement accroché. J'ai trouvé que ce qu'on pouvait créer avec du code était encore plus fort que
+    tout ce que je faisais avec mes logiciels de création. J'en ai fait mon métier.
+  en: How did you get into coding?
+  en_also: ["Why did you become a developer?"]
+  en_answer: >-
+    I got into coding by accident! I wanted to be a designer. When I was younger I played with everything: Photoshop,
+    Illustrator, 3D. I joined IIM, a digital school, for exactly that, and the first year gives you a taste of
+    everything, programming included. I was hooked. What you can create with code struck me as even more powerful than
+    anything I was making with design tools. So I made it my career.
+
+- topic: overbound
+  fr: As-tu failli abandonner Overbound ?
+  fr_also: ["Avez-vous failli abandonner Overbound ?"]
+  fr_answer: >-
+    J'ai failli tout arrêter, au printemps 2026. Ça faisait environ neuf mois que je travaillais dessus, et je n'avais
+    pas gagné un euro. Peu d'abonnés sur Instagram, beaucoup d'argent qui partait dans la communication et les
+    réservations, des heures et des heures de travail, et rien en face. C'était très, très dur. J'ai persévéré, et les
+    efforts ont fini par payer : le format du matin affichait complet environ quatre semaines avant le départ.
+  en: Did you ever almost give up on Overbound?
+  en_answer: >-
+    I came close to giving up, in the spring of 2026. I had been working on it for about nine months and hadn't earned a
+    single euro. Few followers on Instagram, a lot of money going into communication and bookings, hours and hours of
+    work, and nothing to show for it. It was really, really hard. I kept going, and the effort paid off in the end: the
+    morning format sold out about four weeks before the event.
+
+- topic: profil
+  fr: Pourquoi devrait-on te recruter ?
+  fr_also: ["Pourquoi devrait-on vous recruter ?", "Pourquoi te recruter ?", "Pourquoi vous recruter ?",
+    "Tes forces ?", "Quelles sont tes forces ?", "Quelles sont vos forces ?", "Quels sont tes points forts ?",
+    "Quels sont vos points forts ?", "Quelles sont tes qualités ?", "Quelles sont vos qualités ?",
+    "Qu'est-ce qui te différencie ?", "Qu'est-ce qui vous différencie ?", "Qu'est-ce qui te différencie des autres ?"]
+  fr_answer: >-
+    Je ne m'arrête pas au code. Un outil, je le conçois, je le mets en production, j'écoute ceux qui s'en servent et je
+    l'améliore. En moins d'un an chez JCDecaux, j'ai réglé plus de 15 problèmes complexes. Et monter un événement m'a
+    appris à tenir un budget, à coordonner du monde et à décider vite. Vous auriez quelqu'un qui prend un sujet en main
+    et qui va au bout.
+  en: Why should we hire you?
+  en_also: ["Why should I hire you?", "Your strengths?", "What are your strengths?", "What makes you different?"]
+  en_answer: >-
+    I don't stop at the code. I design a tool, put it into production, listen to the people who use it and keep
+    improving it. In under a year at JCDecaux I solved more than 15 complex problems. And running an event taught me to
+    hold a budget, coordinate people and decide quickly. You'd get someone who takes ownership of a subject and sees it
+    through.
+
+- topic: jcdecaux
+  fr: Quel projet t'a marqué chez JCDecaux ?
+  fr_also: ["Quel projet vous a marqué chez JCDecaux ?"]
+  fr_answer: >-
+    Le projet qui m'a le plus marqué, c'est la refonte de l'outil qui recense tout le parc informatique. L'ancien avait
+    une quinzaine d'années et mettait parfois plusieurs minutes à répondre. On avait un mois. Avec mon tech lead et un
+    autre collègue, on n'a pas cherché à tout casser : on s'est concentrés sur l'interface, là où ça faisait mal, et on
+    a préparé les gros calculs à l'avance au lieu de les refaire à chaque affichage. En trois semaines, c'était en
+    place. On en est très, très contents.
+  en: Which project at JCDecaux stayed with you?
+  en_answer: >-
+    The project that stayed with me is the rebuild of the tool that keeps track of all the IT assets. The old one was
+    about 15 years old and sometimes took several minutes to answer. We had a month. With my tech lead and another
+    colleague, we didn't try to redo everything: we went straight for the interface, where it hurt, and prepared the
+    heavy calculations ahead of time instead of running them on every page. Three weeks later it was in place, and we're
+    really happy with it.
+
+- topic: competences
+  fr: Quelle est ta stack technique ?
+  fr_also: ["Ta stack ?", "Quelle est ta stack ?", "Quelle est votre stack ?", "Quelle est votre stack technique ?",
+    "Quelles technologies maîtrises-tu ?", "Quelles technologies maîtrisez-vous ?"]
+  fr_answer: |-
+    Mon terrain de jeu, c'est TypeScript de bout en bout, de l'interface au serveur. Dans le détail :
+    - Front : React et Next.js avant tout, mais aussi Vue.js, et j'apprends Angular
+    - Back : Node.js et NestJS avant tout, mais aussi Python, et j'apprends Java
+    - Données : PostgreSQL, MySQL, MongoDB, Redis
+    - Files de messages : BullMQ, SQS
+    - Cloud et DevOps : AWS, Kubernetes, Docker, CI/CD
+    - IA : RAG, MCP, workflows multi-agents
+    Je n'ai pas le même niveau partout, mais côté Kubernetes et AWS, je suis certifié.
+  en: What is your tech stack?
+  en_also: ["What's your stack?", "What's your tech stack?", "Which technologies do you know?"]
+  en_answer: |-
+    TypeScript is my home ground, from the interface to the server. In detail:
+    - Front end: React and Next.js first and foremost, plus Vue.js, and I'm learning Angular
+    - Back end: Node.js and NestJS first and foremost, plus Python and Django
+    - Databases: PostgreSQL, MySQL, MongoDB, Redis
+    - Queues: BullMQ, SQS
+    - Cloud and DevOps: AWS, Kubernetes, Docker, CI/CD
+    - AI: RAG, MCP, multi-agent workflows
+    I'm not at the same level in all of them, but I'm certified on Kubernetes and AWS.
+
+- topic: methodes-de-travail
+  fr: Raconte-moi un désaccord au travail
+  fr_also: ["Racontez-moi un désaccord au travail", "Raconte-moi un conflit au travail",
+    "Racontez-moi un conflit au travail"]
+  fr_answer: >-
+    Il n'y a pas longtemps, j'ai eu un désaccord avec mon tech lead. Il voulait passer à la nouvelle version d'XState,
+    une librairie au cœur d'une de nos applications. Je trouvais ça trop risqué : il fallait refaire tout le moteur,
+    avec un risque de perte de données. Comme on n'utilisait qu'une petite partie de la librairie, j'ai proposé de la
+    réécrire nous-mêmes en quelques jours. On a pris une réunion, chacun a exposé son point de vue, et on a retenu ma
+    solution. Ce qui a compté, c'est qu'on était tous les deux prêts à changer d'avis.
+  en: Tell me about a disagreement at work
+  en_also: ["Tell me about a conflict at work"]
+  en_answer: >-
+    Not long ago, I disagreed with my tech lead. He wanted to move to the new version of XState, a library at the heart
+    of one of our applications. I found it too risky: the whole engine had to be redone, and we could lose data. Since
+    we only used a small part of the library, I suggested rewriting that part ourselves in a few days. We sat down, each
+    made our case, and we went with my option. What mattered is that we were both ready to change our minds.
+
+- topic: helios-finance
+  fr: Quelle est ta plus grosse erreur technique ?
+  fr_also: ["Quelle est votre plus grosse erreur technique ?", "Quelle est ta plus grosse erreur ?",
+    "Quelle est votre plus grosse erreur ?", "Quel est ton plus gros échec ?", "Quel est votre plus gros échec ?"]
+  fr_answer: >-
+    Ma plus grosse erreur, c'est d'avoir choisi une technologie sans assez regarder l'équipe qui allait s'en servir. Sur
+    mon projet de fin d'études, Helios Finance, une appli d'éducation financière pour les jeunes, je nous ai lancés sur
+    React Native. Sur le papier, ça collait. En pratique, on perdait un temps fou sur des réglages de base. Au bout de
+    quelques semaines, j'ai tranché : on repart sur React, en version web. On s'est retroussé les manches et on a tout
+    refait. Depuis, avant de choisir une stack, je vérifie ce que chacun sait vraiment faire.
+  en: What is your biggest technical mistake?
+  en_also: ["What is your biggest mistake?", "What is your biggest failure?"]
+  en_answer: >-
+    My biggest mistake was picking a technology without looking hard enough at the team that would use it. For my
+    final-year project, Helios Finance, a financial education app for young people, I put us on React Native. On paper,
+    it fitted. In practice, we lost a huge amount of time on basic setup. After a few weeks I made the call: start again
+    in React, as a web app. We rolled up our sleeves and rebuilt everything. Now, before I choose a stack, I check what
+    each person can really do.
+
+- topic: overbound
+  fr: Quel moment de la course t'a marqué ?
+  fr_also: ["Raconte-moi une anecdote", "Raconte-moi une anecdote sur la course",
+    "Raconte-moi une anecdote sur le jour de la course", "Quel moment de la course vous a marqué ?"]
+  fr_answer: >-
+    Midi, le jour J. Le format ouvert démarre, et je réalise qu'il manque des bénévoles pour l'après-midi : des
+    désistements, et des gens qui ne sont tout simplement pas venus. J'ai réorganisé les équipes sur le tas. Il a fallu
+    faire des sacrifices, à commencer par le chronométrage, qui se faisait à la main, pour garder du monde partout sur
+    le parcours. La sécurité d'abord, et une course toujours aussi fluide pour les participants.
+  en: Which moment of race day stayed with you?
+  en_also: ["Tell me an anecdote"]
+  en_answer: >-
+    Midday, on race day. The open format is starting and I realise we're short of volunteers for the afternoon: some had
+    pulled out, others simply hadn't come. I reorganised the teams on the spot. We had to make sacrifices, starting with
+    the timekeeping, which was done by hand, so that we still had people all along the course. Safety first, and a race
+    that stayed just as smooth for the participants.
+
+- topic: loisirs
+  fr: Comment as-tu préparé un IRONMAN en travaillant ?
+  fr_also: ["Comment avez-vous préparé un IRONMAN en travaillant ?", "Comment as-tu préparé ton IRONMAN ?",
+    "Comment avez-vous préparé votre IRONMAN ?"]
+  fr_answer: >-
+    J'ai préparé mon IRONMAN en partant de la fin. J'ai pris la date de la course et j'ai remonté le temps jusqu'à un
+    programme très structuré, que j'ajustais en cours de route. Ça m'a demandé d'aménager mon mode de vie, et parfois
+    mes horaires : je commençais plus tôt pour finir plus tôt. Et surtout, une chose après l'autre. C'est comme ça qu'on
+    avance, en sport comme sur un projet.
+  en: How did you train for an IRONMAN while working?
+  en_also: ["How did you prepare for your IRONMAN?"]
+  en_answer: >-
+    I prepared for my IRONMAN by starting from the end. I took the race date and worked backwards to a very structured
+    programme, which I adjusted along the way. It meant rearranging my life, and sometimes my working hours: I'd start
+    earlier to finish earlier. And above all, one thing at a time. That's how you move forward, in sport and on a
+    project.
+
+- topic: motivations
+  fr: De quoi es-tu le plus fier ?
+  fr_also: ["De quoi êtes-vous le plus fier ?", "Quelle est ta plus grande fierté ?",
+    "Quelle est votre plus grande fierté ?", "Quelle est ta plus grande réussite ?",
+    "Quelle est votre plus grande réussite ?"]
+  fr_answer: >-
+    Ma plus grande fierté, c'est mon parcours, côté pro comme côté entrepreneur. Et ce que j'ai fait en sport : des
+    Spartan Races, et surtout l'IRONMAN de Barcelone en 2024, bouclé en 11 h 23. Ce que j'aime là-dedans, c'est que rien
+    de tout ça ne se fait en un jour.
+  en: What are you most proud of?
+  en_also: ["What is your greatest achievement?", "What is your biggest achievement?"]
+  en_answer: >-
+    What I'm most proud of is my path, both as a professional and as an entrepreneur. And what I've done in sport:
+    Spartan Races, and above all the Barcelona IRONMAN in 2024, finished in 11 hours 23 minutes. What I like about it is
+    that none of this happens in a day.
+
+- topic: ia
+  fr: Comment travailles-tu avec l'IA ?
+  fr_also: ["Comment travaillez-vous avec l'IA ?", "Comment utilises-tu l'IA ?", "Comment utilisez-vous l'IA ?"]
+  fr_answer: >-
+    Je travaille avec l'IA comme avec une équipe que je dirige. Je découpe le travail, je donne à chaque agent un
+    périmètre, des règles et des contrôles, et je relis ce qui sort. Mon site, palvadeau.ch, a été écrit comme ça : les
+    agents codaient, moi je fixais les règles, les tickets et les revues. Je construis aussi des applications qui
+    reposent sur l'IA, en l'appuyant sur mes propres documents pour que ses réponses restent vérifiables. Celle-ci en
+    est une.
+  en: How do you work with AI?
+  en_also: ["How do you use AI?"]
+  en_answer: >-
+    I treat AI like a team I'm leading. I split the work, give each agent a scope, rules and checks, and review what
+    comes out. My website, palvadeau.ch, was written that way: the agents wrote the code, I set the rules, the issues
+    and the reviews. I also build applications that run on AI, grounding the model in my own documents so its answers
+    can be checked. This one is an example.
+
+- topic: ia
+  fr: Que sais-tu construire avec l'IA ?
+  fr_also: ["Que savez-vous construire avec l'IA ?", "Que sais-tu faire avec l'IA ?", "Que savez-vous faire en IA ?",
+    "Quelles sont tes compétences en IA ?", "Quelles sont vos compétences en IA ?", "Tu sais faire du RAG ?",
+    "Tu connais le RAG ?", "Tu connais MCP ?", "Tu sais faire des workflows multi-agents ?"]
+  fr_answer: >-
+    Je sais construire des RAG, pour qu'un modèle réponde à partir des documents d'une entreprise, et des serveurs MCP,
+    pour le brancher à des outils et à des données. Je monte aussi des workflows multi-agents, où chaque agent a sa
+    spécialité, et des automatisations en tout genre, pour enlever aux équipes les tâches qui reviennent sans cesse.
+  en: What can you build with AI?
+  en_also: ["What are your AI skills?", "What can you do with AI?", "Can you build a RAG?", "Do you know RAG?",
+    "Do you know MCP?", "Can you build multi-agent workflows?"]
+  en_answer: >-
+    I can build RAG systems, so that a model answers from a company's own documents, and MCP servers, to connect it to
+    tools and data. I also set up multi-agent workflows, where each agent has its speciality, and automation of all
+    kinds, to take the tasks that keep coming back off a team's hands.
+
+- topic: plateforme-overbound
+  fr: Comment as-tu construit la billetterie d'Overbound ?
+  fr_also: ["Comment avez-vous construit la billetterie d'Overbound ?"]
+  fr_answer: >-
+    J'ai construit la billetterie seul, avec une idée fixe : elle n'a pas le droit de lâcher juste avant une course.
+    J'ai donc choisi des briques fiables, peu chères et faciles à réparer sous pression : Next.js pour le site, Stripe
+    pour les paiements, Supabase pour les inscriptions, et Sanity pour les contenus, que je pouvais modifier sans rien
+    redéployer. Elle a ouvert le 1er mars 2026, six mois avant la course.
+  en: How did you build the Overbound ticketing platform?
+  en_answer: >-
+    I built the ticketing platform on my own, with one thing in mind: it has no right to fail just before a race. So I
+    picked building blocks that are reliable, cheap to run and easy to fix under pressure: Next.js for the site, Stripe
+    for payments, Supabase for registrations, and Sanity for content I could change without redeploying anything. It
+    opened on 1 March 2026, six months before the race.
+
+- topic: jcdecaux
+  fr: Quel problème technique difficile as-tu résolu ?
+  fr_also: ["Quel problème technique difficile avez-vous résolu ?"]
+  fr_answer: >-
+    Un problème délicat : migrer une base de données sans que personne ne s'en aperçoive. En équipe, on a fait les
+    sauvegardes, monté la nouvelle base et transféré les données sans couper l'ancienne. Puis on a lancé des tests A/B,
+    et on n'a éteint l'ancienne qu'une fois certains que tout marchait. Résultat : personne n'a rien vu. C'était
+    exactement le but.
+  en: What hard technical problem have you solved?
+  en_answer: >-
+    A tricky one: migrating a database without anyone noticing. As a team, we made the backups, set up the new database
+    and moved the data across without switching off the old one. Then we ran A/B tests, and only shut the old one down
+    once we were sure everything worked. The result: nobody saw a thing. That was exactly the point.
+
+- topic: motivations
+  fr: Quel poste recherches-tu ?
+  fr_also: ["Quel poste recherchez-vous ?", "Que recherches-tu ?", "Que recherchez-vous ?"]
+  fr_answer: >-
+    Je cherche un poste de développeur full-stack. Je suis ouvert sur le type d'équipe, tant qu'elle me fait une vraie
+    place. À plus long terme, je me vois aller vers la gestion de projet, avec la crédibilité technique que donnent des
+    années de développement.
+  en: What position are you looking for?
+  en_also: ["What are you looking for?", "What job are you looking for?"]
+  en_answer: >-
+    I'm looking for a full-stack developer position. I'm open on the type of team, as long as it makes real room for me.
+    Longer term, I see myself moving towards project management, with the technical credibility that years of
+    development give you.
+
+- topic: motivations
+  fr: Pourquoi la Suisse ?
+  fr_also: ["Pourquoi veux-tu travailler en Suisse ?", "Pourquoi voulez-vous travailler en Suisse ?"]
+  fr_answer: >-
+    La Suisse, c'est d'abord pour les montagnes : y vivre est un rêve d'enfant. Et puis je me reconnais dans ce pays :
+    stable, paisible, beau, ambitieux, avec un vrai sens de la relation. J'habite en France et je vise Genève, Lausanne
+    et le canton de Vaud, en frontalier. Venir travailler sur place me va très bien.
+  en: Why Switzerland?
+  en_also: ["Why do you want to work in Switzerland?"]
+  en_answer: >-
+    Switzerland is about the mountains, first of all: living there has been a dream since I was a child. And I recognise
+    myself in the country: stable, peaceful, beautiful, ambitious, and big on relationships. I live in France and I'm
+    targeting Geneva, Lausanne and the canton of Vaud, as a cross-border worker. Working on site suits me fine.
+
+- topic: overbound
+  fr: Quel était ton rôle dans la course ?
+  fr_also: ["Quel était votre rôle dans la course ?"]
+  fr_answer: >-
+    J'ai porté le projet d'un bout à l'autre : le concept et la marque, le site, la négociation avec les partenaires, la
+    construction des obstacles, la sécurité, le budget, puis le jour de l'événement. Autour de moi, 60 bénévoles à
+    coordonner, des fournisseurs, des interlocuteurs publics et 11 partenaires, dont Fitness Park, Rossignol et
+    Intersport. J'ai toujours aimé gérer des projets : là, j'ai été servi.
+  en: What was your role in the race?
+  en_answer: >-
+    I ran the project from one end to the other: the concept and the brand, the website, the deals with partners,
+    building the obstacles, safety, the budget, then the day itself. Around me there were 60 volunteers to coordinate,
+    suppliers, public bodies and 11 partners, including Fitness Park, Rossignol and Intersport. I've always enjoyed
+    managing projects, and this one kept me busy.
+
+- topic: overbound
+  fr: Que ferais-tu autrement pour la prochaine course ?
+  fr_also: ["Que feriez-vous autrement pour la prochaine course ?"]
+  fr_answer: >-
+    Pour la prochaine course, je commencerais le montage bien plus tôt. On s'y est mis trop tard, et ma famille et mes
+    amis ont beaucoup donné pour qu'on y arrive. L'équipe de montage sera distincte de celle du jour J, avec une vraie
+    marge de temps. Les bénévoles, je les confirmerai en plusieurs étapes, avec un responsable par zone. Et je suivrai
+    dès le départ ce qui fait vendre, parce qu'entre les flyers, les réductions et les stands, c'était difficile à dire.
+  en: What would you do differently for the next race?
+  en_answer: >-
+    For the next race, I'd start building the course much earlier. We got going too late, and my family and friends gave
+    a lot to get us there. The setup team will be separate from the race-day team, with a real time buffer. I'll confirm
+    volunteers in several stages, with a named lead for each area. And I'll track what actually sells tickets from day
+    one, because between flyers, discounts and stands it was hard to tell.
+
+- topic: methodes-de-travail
+  fr: Comment travailles-tu en équipe ?
+  fr_also: ["Comment travaillez-vous en équipe ?", "Comment travailles-tu ?", "Comment travaillez-vous ?"]
+  fr_answer: >-
+    En équipe, j'avance par petits pas. Des sprints courts, des points réguliers, et on corrige vite si on part de
+    travers. Je découpe, j'estime, je sais ce qui sort et quand, et si ça glisse, je le dis tout de suite, pas la
+    veille. Côté code, rien ne passe sans relecture ni tests automatiques. Ça évite les mauvaises surprises.
+  en: How do you work in a team?
+  en_also: ["How do you work?"]
+  en_answer: >-
+    In a team, I move in small steps. Short sprints, regular reviews, and we correct course quickly if we drift. I break
+    work down, estimate it, know what ships and when, and if something slips I say so straight away, not the day before.
+    On the code side, nothing goes through without a review and automated tests. It saves everyone from nasty surprises.
+
+- topic: motivations
+  fr: Quel est ton plus gros défaut ?
+  fr_also: ["Tes défauts ?", "Tes faiblesses ?", "Quel est votre plus gros défaut ?", "Quels sont tes défauts ?",
+    "Quels sont vos défauts ?", "Quelles sont tes faiblesses ?", "Quelles sont vos faiblesses ?"]
+  fr_answer: >-
+    Mon plus gros défaut, c'est d'être trop perfectionniste. Si je ne fais pas attention, je peux passer beaucoup trop
+    de temps sur un détail. Alors je me fixe des échéances : quand c'est l'heure, je livre.
+  en: What is your biggest weakness?
+  en_also: ["Your weaknesses?", "What's your biggest weakness?", "What are your weaknesses?"]
+  en_answer: >-
+    My biggest weakness is being too much of a perfectionist. If I'm not careful, I can spend far too long on a detail.
+    So I set myself deadlines: when time's up, I ship.
+
+- topic: neurones
+  fr: Que faisais-tu avant JCDecaux ?
+  fr_also: ["Que faisiez-vous avant JCDecaux ?", "Parle-moi de Neurones IT", "Parlez-moi de Neurones IT"]
+  fr_answer: >-
+    J'étais développeur full-stack chez Neurones IT, de mai 2022 à août 2023. Je travaillais sur une plateforme de
+    gestion de Microsoft 365 utilisée par huit grands comptes, avec des clients comme LVMH, Kering et Berluti. J'y ai
+    développé plus de 70 fonctionnalités, en Django et Vue.js. Pour une première expérience, c'était une belle école.
+  en: What did you do before JCDecaux?
+  en_also: ["Tell me about Neurones IT", "What did you do at Neurones IT?"]
+  en_answer: >-
+    I was a full-stack developer at Neurones IT, from May 2022 to August 2023. I worked on a platform for managing
+    Microsoft 365, used by eight large accounts, with clients such as LVMH, Kering and Berluti. I built over 70 features
+    there, in Django and Vue.js. As a first experience, it taught me a lot.
+
+- topic: certifications
+  fr: Quelles certifications as-tu ?
+  fr_also: ["Quelles sont tes certifications ?", "Quelles certifications avez-vous ?"]
+  fr_answer: >-
+    J'ai trois certifications. La CKAD, qui porte sur Kubernetes côté développeur, obtenue en 2026 avec 92 %. AWS
+    Certified Developer – Associate, en 2025. Et la PSM I de Scrum.org, la même année, pour le côté méthode. Du cloud,
+    des conteneurs et de l'agile : ça résume assez bien ma façon de travailler.
+  en: What certifications do you have?
+  en_also: ["What are your certifications?"]
+  en_answer: >-
+    I have three certifications. The CKAD, which covers Kubernetes from the developer's side, passed in 2026 with 92%.
+    AWS Certified Developer – Associate, in 2025. And Scrum.org's PSM I, the same year, for the method side. Cloud,
+    containers and agile: that sums up the way I work pretty well.
+
+- topic: competences
+  fr: React ou Vue ?
+  fr_answer: >-
+    Entre React et Vue, je choisis React, mais c'est une histoire d'affinité : je l'ai beaucoup plus pratiqué. Je trouve
+    la façon de déclarer les composants plus intuitive, et un fichier TSX plus lisible qu'un fichier Vue. Quelqu'un qui
+    a l'habitude de Vue dirait sûrement l'inverse, et ça se défend.
+  en: React or Vue?
+  en_answer: >-
+    Between React and Vue, I pick React, though it's a matter of affinity: I've used it far more. I find the way you
+    declare components more intuitive, and a TSX file easier to read than a Vue file. Someone used to Vue would probably
+    say the opposite, and that's fair.
+
+- topic: contact
+  fr: Comment te contacter ?
+  fr_also: ["Comment vous contacter ?", "Comment je peux te contacter ?", "Comment puis-je vous contacter ?",
+    "C'est quoi ton mail ?", "C'est quoi ton adresse mail ?", "Quelle est votre adresse mail ?", "Ton e-mail ?",
+    "Quel est ton e-mail ?", "Quel est votre e-mail ?", "Donne-moi ton e-mail", "Donne-moi ton e-mail stp", "Ton numéro ?", "Quel est ton numéro de téléphone ?",
+    "Quel est votre numéro de téléphone ?"]
+  fr_answer: >-
+    Le plus simple, c'est le formulaire de contact : là, c'est le vrai Florian qui lit et qui répond. On le trouve aussi
+    sur LinkedIn et GitHub, et ses coordonnées sont sur son CV. Les boutons CV et Contact sont en haut de la page.
+  en: How can I contact you?
+  en_also: ["How do I contact you?", "How do I reach you?", "What is your email address?", "What's your email?",
+    "What is your phone number?", "What's your phone number?", "Can I have your email?"]
+  en_answer: >-
+    The easiest way is the contact form: there, it's the real Florian who reads and replies. He's also on LinkedIn and
+    GitHub, and his contact details are on his CV. The CV and Contact buttons are at the top of the page.
+
+- topic: assistant
+  fr: Tu es vraiment Florian ?
+  fr_also: ["Es-tu vraiment Florian ?", "Êtes-vous vraiment Florian ?", "Tu es une IA ?", "Es-tu une IA ?",
+    "Vous êtes une IA ?", "Êtes-vous une IA ?", "C'est une IA ?", "Tu es un robot ?", "Tu es un humain ?",
+    "Je parle à un humain ?", "Je parle à une IA ?", "Je parle à un humain ou à une IA ?", "C'est toi, Florian ?",
+    "Es-tu humain ?", "Êtes-vous humain ?", "Je parle à une vraie personne ?"]
+  fr_answer: >-
+    Je suis l'IA de Florian, pas Florian en personne. Je réponds à sa place, en disant « je », à partir de notes sur son
+    parcours. Je peux me tromper, alors pour tout ce qui compte vraiment, mieux vaut parler au vrai Florian : le bouton
+    Contact est fait pour ça.
+  en: Are you really Florian?
+  en_also: ["Are you an AI?", "Are you a bot?", "Are you a robot?", "Are you human?", "Are you a human?",
+    "Am I talking to a human?", "Am I talking to an AI?", "Is this an AI?", "Am I talking to a real person?"]
+  en_answer: >-
+    I'm Florian's AI, not Florian himself. I answer on his behalf, in the first person, from notes about his background.
+    I can get things wrong, so for anything that really matters, talk to the real Florian: that's what the Contact
+    button is for.
+
+- fr: Bonjour
+  fr_also: ["Salut", "Bonsoir", "Coucou", "Hey"]
+  fr_answer: >-
+    Bonjour ! Je suis l'IA de Florian, et je raconte son parcours à sa place, en disant « je ». On peut parler de ma
+    course d'obstacles, de mon travail de développeur ou de sport. Par où on commence ?
+  en: Hello
+  en_also: ["Hi", "Hi there", "Hello there", "Good morning", "Good afternoon", "Good evening"]
+  en_answer: >-
+    Hello! I'm Florian's AI, and I tell his story for him, saying "I". We can talk about my obstacle race, my work as a
+    developer, or sport. Where shall we start?
+
+- fr: Ça va ?
+  fr_also: ["Comment ça va ?", "Comment vas-tu ?", "Comment allez-vous ?", "Salut, ça va ?", "Bonjour, ça va ?",
+    "Bonjour, comment allez-vous ?"]
+  fr_answer: >-
+    Très bien, merci ! Enfin, autant qu'une IA puisse aller bien. Et vous, qu'est-ce qui vous amène ? Si vous recrutez,
+    parlons boulot. Sinon, j'ai une course d'obstacles à vous raconter.
+  en: How are you?
+  en_also: ["How are you doing?", "Hi, how are you?", "Hello, how are you?", "How is it going?", "How's it going?"]
+  en_answer: >-
+    Very well, thank you! Well, as well as an AI can be. What brings you here? If you're hiring, let's talk work. If
+    not, I have an obstacle race to tell you about.
+
+- fr: Ok
+  fr_also: ["D'accord", "Je vois", "Intéressant", "Très intéressant", "Cool", "Super", "Top"]
+  fr_answer: >-
+    On continue ? Les questions juste en dessous donnent des pistes. Et si vous avez un poste ou un projet en tête,
+    dites-m'en deux mots : je vous répondrai là-dessus.
+  en: Okay
+  en_also: ["Ok", "I see", "Interesting", "Very interesting", "Cool", "Great", "Nice"]
+  en_answer: >-
+    Shall we go on? The questions just below give you a few ideas. And if you have a position or a project in mind, tell
+    me a little about it, and I'll answer with that in mind.
+
+- fr: Bravo
+  fr_also: ["Impressionnant", "Félicitations", "Chapeau", "Génial", "Bravo, impressionnant", "Quel parcours !"]
+  fr_answer: >-
+    Merci, ça fait plaisir ! Le mérite revient au vrai Florian : moi, je ne fais que raconter. Et il reste de quoi dire,
+    si le cœur vous en dit.
+  en: Well done
+  en_also: ["Impressive", "That's impressive", "Congratulations", "Awesome", "Amazing", "Wow"]
+  en_answer: >-
+    Thank you, that's kind! The credit goes to the real Florian: I only tell the story. And there's plenty left to tell,
+    if you feel like it.
+
+- fr: Merci
+  fr_also: ["Merci beaucoup", "Merci à toi", "Merci à vous", "Merci, c'était très clair", "Super, merci", "Ok merci",
+    "Ok cool, merci"]
+  fr_answer: >-
+    Avec plaisir ! Si une autre question vous vient, je suis là. Et pour en parler de vive voix, le bouton Contact mène
+    au vrai Florian.
+  en: Thanks
+  en_also: ["Thank you", "Thank you very much", "Thanks a lot", "Great, thanks", "Ok thanks", "Thanks, that's helpful"]
+  en_answer: >-
+    My pleasure! If another question comes to mind, I'm here. And to talk it over in person, the Contact button leads to
+    the real Florian.
+
+- fr: Au revoir
+  fr_also: ["Bonne journée", "Bonne soirée", "À bientôt", "Merci, au revoir", "Merci, bonne journée"]
+  fr_answer: >-
+    Merci de votre visite, et à bientôt ! Si mon parcours vous parle, écrivez-moi avec le bouton Contact.
+  en: Goodbye
+  en_also: ["Bye", "Bye bye", "See you", "Have a nice day", "Have a good day", "Thanks, bye"]
+  en_answer: >-
+    Thanks for stopping by, and see you soon! If my background speaks to you, write to me with the Contact button.
+
+- fr: Où trouver ton CV ?
+  fr_also: ["Tu as un CV ?", "As-tu un CV ?", "Avez-vous un CV ?", "Où est ton CV ?", "Je peux voir ton CV ?",
+    "Où est-ce que je peux télécharger ton CV ?", "Puis-je télécharger votre CV ?", "Ton CV ?"]
+  fr_answer: >-
+    Juste en haut de la page : le bouton CV ouvre mon CV en PDF. Tout y est, de mes expériences à mes coordonnées.
+  en: Where can I find your CV?
+  en_also: ["Do you have a CV?", "Do you have a resume?", "Can I see your resume?", "Can I see your CV?",
+    "Can I download your resume?", "Can I download your CV?", "Where can I find your resume?", "Your CV?"]
+  en_answer: >-
+    Right at the top of the page: the CV button opens my CV as a PDF. It's written in French, and it has everything, from
+    my experience to my contact details.
+
+- topic: overbound
+  fr: Overbound a-t-il été rentable ?
+  fr_also: ["Est-ce qu'Overbound est rentable ?", "Overbound est rentable ?", "Tu as gagné de l'argent avec Overbound ?",
+    "Ça t'a rapporté de l'argent ?", "Overbound a été rentable ?"]
+  fr_answer: >-
+    Ni perte, ni bénéfice : la course s'est payée elle-même. Pour une première édition montée de zéro, je le prends comme
+    une vraie réussite.
+  en: Was Overbound profitable?
+  en_also: ["Is Overbound profitable?", "Did Overbound make money?", "Did you make money with Overbound?"]
+  en_answer: >-
+    No loss and no profit: the race paid for itself. For a first edition built from scratch, I count that as a real
+    success.
+
+- topic: suisse
+  fr: Quand es-tu disponible ?
+  fr_also: ["Quand êtes-vous disponible ?", "Tu es disponible quand ?", "Quand peux-tu commencer ?",
+    "Quand pouvez-vous commencer ?", "Quelle est ta disponibilité ?", "Quelles sont vos disponibilités ?"]
+  fr_answer: >-
+    À partir de septembre 2027. Le jour exact se cale ensemble, et on peut très bien commencer à en parler dès
+    maintenant : le bouton Contact est en haut de la page.
+  en: When are you available?
+  en_also: ["When can you start?", "What is your availability?", "When could you start?"]
+  en_answer: >-
+    From September 2027. We can settle the exact day together, and nothing stops us from talking about it now: the
+    Contact button is at the top of the page.
+
+- topic: methodes-de-travail
+  fr: Comment gères-tu la pression ?
+  fr_also: ["Tu gères comment le stress ?", "Comment gérez-vous le stress ?", "Comment tu gères le stress ?",
+    "Tu gères bien le stress ?", "Et le stress ?", "Comment gères-tu le stress ?", "Comment gérez-vous la pression ?"]
+  fr_answer: >-
+    Très bien. J'ai l'habitude de travailler quand il y a de l'enjeu. Le jour de ma course, par exemple, des bénévoles
+    manquaient à midi : il a fallu réorganiser les équipes tout de suite, sans jamais toucher à la sécurité.
+  en: How do you handle pressure?
+  en_also: ["How do you deal with stress?", "How do you handle stress?", "How do you deal with pressure?",
+    "How do you manage stress?"]
+  en_answer: >-
+    Very well. I'm used to working when the stakes are high. On the day of my race, for instance, volunteers were
+    missing at midday: the teams had to be reorganised right away, without ever touching safety.
+
+- topic: methodes-de-travail
+  fr: Que fais-tu quand tu es bloqué sur un bug ?
+  fr_also: ["Tu fais comment quand tu es bloqué sur un bug ?", "Tu travailles comment quand tu es bloqué sur un bug ?",
+    "Comment fais-tu quand tu es bloqué ?", "Que faites-vous quand vous êtes bloqué sur un bug ?",
+    "Tu fais quoi quand tu es bloqué ?"]
+  fr_answer: >-
+    Je cherche d'abord sur internet. Si ça ne suffit pas, je vais voir mes collègues, pour un coup de main ou simplement
+    pour un autre point de vue sur le problème.
+  en: What do you do when you are stuck on a bug?
+  en_also: ["What do you do when you're stuck?", "How do you handle being stuck on a bug?", "How do you debug?"]
+  en_answer: >-
+    I search the internet first. If that isn't enough, I go to my colleagues, for a hand or just for another point of
+    view on the problem.
+
+- topic: overbound
+  fr: Combien de temps te prend Overbound ?
+  fr_also: ["Overbound ne va pas te prendre trop de temps à côté d'un CDI ?", "Overbound te prend combien de temps ?",
+    "Overbound va-t-il te prendre du temps à côté d'un CDI ?", "Overbound est-il compatible avec un CDI ?",
+    "Overbound ne va pas te prendre trop de temps ?"]
+  fr_answer: >-
+    À peu près 10 à 15 heures par semaine, à côté de mon travail à temps plein. C'est comme ça que j'ai monté la première
+    édition, tout en étant chez JCDecaux.
+  en: How much time does Overbound take?
+  en_also: ["Won't Overbound take too much of your time?", "Will Overbound take time away from a full-time job?",
+    "Is Overbound compatible with a full-time job?"]
+  en_answer: >-
+    Roughly 10 to 15 hours a week, next to my full-time job. That's how I put the first edition together, while working
+    at JCDecaux.
+
+- topic: plateforme-overbound
+  fr: Combien a rapporté la billetterie ?
+  fr_also: ["Combien la billetterie a-t-elle rapporté ?", "Quel chiffre d'affaires a fait la billetterie ?",
+    "Combien a généré la billetterie ?"]
+  fr_answer: >-
+    Plus de 30 000 € en 2026, pour plus de 320 inscriptions, le tout encaissé par une plateforme que j'ai développée seul.
+  en: How much did the ticketing platform bring in?
+  en_also: ["How much revenue did the platform generate?", "How much money did the ticketing generate?"]
+  en_answer: >-
+    Over €30,000 in 2026, for more than 320 registrations, all of it through a platform I built on my own.
+
+- topic: motivations
+  fr: Pourquoi aller vers la gestion de projet ?
+  fr_also: ["Pourquoi la gestion de projet ?", "Pourquoi veux-tu aller vers la gestion de projet ?",
+    "Pourquoi voulez-vous aller vers la gestion de projet ?"]
+  fr_answer: >-
+    Parce que j'ai toujours aimé mener des projets. Le développement me sert de tremplin : il me donne une vraie
+    crédibilité technique pour la suite.
+  en: Why move towards project management?
+  en_also: ["Why project management?", "Why do you want to move into project management?"]
+  en_answer: >-
+    Because I have always enjoyed running projects. Development is my stepping stone: it gives me real technical
+    credibility for what comes next.
+
+- topic: suisse
+  fr: Serais-tu prêt à déménager en Suisse ?
+  fr_also: ["Tu serais prêt à déménager en Suisse ?", "Seriez-vous prêt à déménager en Suisse ?",
+    "Tu veux déménager en Suisse ?", "Es-tu prêt à déménager ?"]
+  fr_answer: >-
+    Oui, dans le canton de Genève ou le canton de Vaud. Aujourd'hui j'habite en France, donc je peux aussi venir
+    travailler sur place comme frontalier.
+  en: Would you move to Switzerland?
+  en_also: ["Are you willing to relocate to Switzerland?", "Are you ready to move to Switzerland?",
+    "Would you relocate?"]
+  en_answer: >-
+    Yes, to the canton of Geneva or the canton of Vaud. I live in France today, so I can also work on site as a
+    cross-border worker.
+
+# Also given to any question about pay (see SALARY in suggestions.py).
+- fr: Quelles sont tes prétentions salariales ?
+  fr_also: ["Quelles sont vos prétentions salariales ?", "Quel salaire demandes-tu ?", "Quel salaire demandez-vous ?",
+    "Combien veux-tu gagner ?", "Combien gagnes-tu ?", "Tu gagnes combien ?", "Quel est ton salaire ?",
+    "Quel est ton salaire actuel ?", "Quel est votre salaire actuel ?", "Tu demandes combien ?"]
+  fr_answer: >-
+    Je préfère en parler de vive voix, en entretien, une fois le poste et son périmètre bien clairs.
+  en: What are your salary expectations?
+  en_also: ["What salary do you want?", "How much do you earn?", "What is your current salary?",
+    "How much do you want to earn?"]
+  en_answer: >-
+    I prefer to discuss it directly, in an interview, once the role and its scope are clear.
+
+# Also given to any recruiter who introduces a position without asking a question (see RECRUITER in suggestions.py).
+- fr: Je recrute un développeur
+  fr_answer: >-
+    Enchanté ! Ça tombe bien : un poste de développeur full-stack, c'est ce que je cherche. Mon terrain habituel, c'est TypeScript,
+    React et Node.js, et j'aime suivre un projet de l'idée jusqu'à la mise en ligne. Dites-moi : quelle est votre stack,
+    et sur quoi travaillerait la personne ?
+  en: I'm hiring a developer
+  en_answer: >-
+    Nice to meet you! Good timing: a full-stack developer position is what I'm after. My usual ground is TypeScript, React
+    and Node.js, and I like following a project from the idea to the release. So tell me: what is your stack, and what
+    would the person work on?
+
+- topic: overbound
+  fr: Combien de bénévoles pour Overbound ?
+  fr_also: ["Combien de bénévoles ?", "Combien y avait-il de bénévoles ?", "Tu avais combien de bénévoles ?"]
+  fr_answer: >-
+    J'ai coordonné 60 bénévoles, en plus des fournisseurs et des partenaires. Il y a eu des absents, surtout
+    l'après-midi, mais ceux qui étaient là ont tenu la course.
+  en: How many volunteers did Overbound have?
+  en_also: ["How many volunteers?", "How many volunteers were there?"]
+  en_answer: >-
+    I coordinated 60 volunteers, on top of the suppliers and the partners. Some didn't show up, mostly in the afternoon,
+    but those who were there carried the race.
+
+- topic: projets-personnels
+  fr: Où en est Peak ?
+  fr_also: ["Peak est-il livré ?", "Peak est-il terminé ?", "C'est quoi, Peak ?", "Parle-moi de Peak"]
+  fr_answer: >-
+    Peak est encore au stade du projet : une simulation de station de ski, en Java et Angular. Rien n'est développé pour
+    l'instant, et je préfère le dire clairement.
+  en: Where does Peak stand?
+  en_also: ["Is Peak delivered?", "Is Peak finished?", "What is Peak?", "Tell me about Peak"]
+  en_answer: >-
+    Peak is still a plan: a ski resort simulation in Java and Angular. Nothing is developed yet, and I'd rather say so
+    clearly.
+
+- fr: Es-tu marié ?
+  fr_also: ["Tu es marié ?", "T'es marié ?", "Florian est-il marié ?", "As-tu des enfants ?", "Tu as des enfants ?",
+    "Tu es en couple ?", "Avez-vous des enfants ?", "Êtes-vous marié ?"]
+  fr_answer: >-
+    Sa vie privée, Florian la garde pour lui, et je n'en sais rien. Pour son métier, sa course ou son sport, en revanche,
+    je suis intarissable.
+  en: Are you married?
+  en_also: ["Is he married?", "Do you have children?", "Do you have kids?", "Are you single?"]
+  en_answer: >-
+    Florian keeps his private life to himself, and I know nothing about it. His job, his race and his sport, on the other
+    hand, I can talk about all day.
