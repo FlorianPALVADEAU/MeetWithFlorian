@@ -1,0 +1,70 @@
+# Production stack of the API. Development runs without Docker: see README.md.
+name: meet-florian
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://meet@db/meet
+      MODEL_PROVIDER: bedrock
+      AWS_REGION: ${AWS_REGION:-eu-north-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?set it in .env}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?set it in .env}
+      DAILY_MESSAGE_CAP: ${DAILY_MESSAGE_CAP:-200}
+    volumes:
+      - models:/models
+    networks: [web, data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/suggestions', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      # The first start downloads the embedding model (2.2 GB) and indexes every sheet.
+      start_period: 15m
+      start_interval: 2s
+
+  db:
+    image: pgvector/pgvector:1.0.0-pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: meet
+      # No password: only the API can reach this network, and the data is rebuilt from knowledge/.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [data]
+    healthcheck:
+      # Over TCP: while it creates the database, Postgres only listens on its socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "meet"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set it in .env}
+      API_KEY: ${API_KEY:?set it in .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      # The folder, not the file: git replaces the file, and a mounted file would stay the old one.
+      - ./deploy/caddy:/etc/caddy:ro
+      - caddy:/data
+    networks: [web]
+
+networks:
+  web:
+  data:
+    internal: true
+
+volumes:
+  models:
+  postgres:
+  caddy:

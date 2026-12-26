@@ -1,0 +1,8 @@
+# HTTPS for the API. Only the portfolio knows the key, so its limit per visitor cannot be bypassed.
+{$API_DOMAIN} {
+	@portfolio header Authorization "Bearer {$API_KEY}"
+	handle @portfolio {
+		reverse_proxy api:8000
+	}
+	respond 401
+}
