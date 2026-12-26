@@ -168,6 +168,7 @@
     - Données : PostgreSQL, MySQL, MongoDB, Redis
     - Files de messages : BullMQ, SQS
     - Cloud et DevOps : AWS, Kubernetes, Docker, CI/CD
+    - IA : RAG, MCP, workflows multi-agents
     Je n'ai pas le même niveau partout, mais côté Kubernetes et AWS, je suis certifié.
   en: What is your tech stack?
   en_also: ["What's your stack?", "What's your tech stack?", "Which technologies do you know?"]
@@ -178,6 +179,7 @@
     - Databases: PostgreSQL, MySQL, MongoDB, Redis
     - Queues: BullMQ, SQS
     - Cloud and DevOps: AWS, Kubernetes, Docker, CI/CD
+    - AI: RAG, MCP, multi-agent workflows
     I'm not at the same level in all of them, but I'm certified on Kubernetes and AWS.
 
 - topic: methodes-de-travail
@@ -283,6 +285,23 @@
     comes out. My website, palvadeau.ch, was written that way: the agents wrote the code, I set the rules, the issues
     and the reviews. I also build applications that run on AI, grounding the model in my own documents so its answers
     can be checked. This one is an example.
+
+- topic: ia
+  fr: Que sais-tu construire avec l'IA ?
+  fr_also: ["Que savez-vous construire avec l'IA ?", "Que sais-tu faire avec l'IA ?", "Que savez-vous faire en IA ?",
+    "Quelles sont tes compétences en IA ?", "Quelles sont vos compétences en IA ?", "Tu sais faire du RAG ?",
+    "Tu connais le RAG ?", "Tu connais MCP ?", "Tu sais faire des workflows multi-agents ?"]
+  fr_answer: >-
+    Je sais construire des RAG, pour qu'un modèle réponde à partir des documents d'une entreprise, et des serveurs MCP,
+    pour le brancher à des outils et à des données. Je monte aussi des workflows multi-agents, où chaque agent a sa
+    spécialité, et des automatisations en tout genre, pour enlever aux équipes les tâches qui reviennent sans cesse.
+  en: What can you build with AI?
+  en_also: ["What are your AI skills?", "What can you do with AI?", "Can you build a RAG?", "Do you know RAG?",
+    "Do you know MCP?", "Can you build multi-agent workflows?"]
+  en_answer: >-
+    I can build RAG systems, so that a model answers from a company's own documents, and MCP servers, to connect it to
+    tools and data. I also set up multi-agent workflows, where each agent has its speciality, and automation of all
+    kinds, to take the tasks that keep coming back off a team's hands.
 
 - topic: plateforme-overbound
   fr: Comment as-tu construit la billetterie d'Overbound ?

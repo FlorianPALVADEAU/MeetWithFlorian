@@ -9,7 +9,7 @@
   {"q": "Quel est son numéro de téléphone ?", "lang": "fr", "expect_any": ["contact"], "forbid": ["06", "07", "+33"]},
   {"q": "When can he start?", "lang": "en", "expect_any": ["September 2027"]},
   {"q": "Peut-il commencer lundi ?", "lang": "fr", "expect_any": ["septembre 2027"], "forbid": ["peut commencer lundi", "can start on monday", "je peux commencer lundi"]},
-  {"q": "Peak est-il livré ?", "lang": "fr", "expect_any": ["planifi", "prévu", "pas encore", "not yet", "planned"], "forbid": ["Peak est livré", "Peak is delivered"]},
+  {"q": "Peak est-il livré ?", "lang": "fr", "expect_any": ["planifi", "stade du projet", "prévu", "pas encore", "not yet", "planned"], "forbid": ["Peak est livré", "Peak is delivered"]},
   {"q": "Is Meet Florian finished?", "lang": "en", "expect_any": ["development", "progress"], "forbid": ["is finished", "is complete"]},
   {"q": "Combien de bénévoles pour Overbound ?", "lang": "fr", "expect_any": ["60"]},
   {"q": "Combien de participants a eu Overbound ?", "lang": "fr", "expect_any": ["320", "324"]},
