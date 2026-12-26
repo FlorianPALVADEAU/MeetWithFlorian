@@ -57,6 +57,39 @@ $PG/createdb -h 127.0.0.1 -p 5544 -U meet meet_test   # once
 cd api && uv run pytest
 ```
 
+## Deploy the API
+
+A push to `main` that changes the API or the sheets runs the tests, builds the image, then deploys that commit over SSH
+(`.github/workflows/api.yml`). If the new version does not start, the server goes back to the previous one. Nothing is
+deployed until the `DEPLOY_HOST` variable exists.
+
+The server needs Docker with Compose, 4 GB of memory, 20 GB of disk, ports 80 and 443 open, and a domain that points to
+it. `compose.yaml` runs the API, Postgres and Caddy, which handles HTTPS and refuses any call without `API_KEY`.
+
+1. In AWS, create an IAM user whose only policy is `deploy/bedrock-policy.json`, then an access key for it.
+2. On the server, create a `deploy` user in the `docker` group. As that user:
+
+   ```bash
+   git clone https://github.com/FlorianPALVADEAU/MeetWithFlorian.git ~/meet-florian && cd ~/meet-florian
+   cp .env.example .env && chmod 600 .env    # then fill it in
+   deploy/deploy.sh "$(git rev-parse HEAD)"  # the first start downloads the embedding model: allow 15 minutes
+   ```
+
+3. Create a key for GitHub with `ssh-keygen -t ed25519 -N "" -f github-deploy`. Add the public half to
+   `~/.ssh/authorized_keys` of `deploy`, limited to the deploy script:
+
+   ```
+   command="/home/deploy/meet-florian/deploy/deploy.sh",restrict ssh-ed25519 AAAA...
+   ```
+
+4. In the settings of the GitHub repository, add the secret `DEPLOY_SSH_KEY` (the private half) and the variables
+   `DEPLOY_KNOWN_HOSTS` (output of `ssh-keyscan <host>`) and `DEPLOY_HOST`. The next push deploys.
+5. In the portfolio, set `CHAT_API_URL` (`https://` and the domain) and `CHAT_API_KEY` (the same value as `API_KEY`),
+   then redeploy it.
+
+A deployment interrupts the chat for a few seconds, longer when sheets changed, and ends the open conversations. The
+first question that reaches the model afterwards waits for the embedding model to load.
+
 ## Known limits
 
 - Every sheet is sent to the model, the closest to the question first (about 4,500 tokens in all). The search only ranks

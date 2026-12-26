@@ -1,0 +1,77 @@
+name: API
+
+on:
+  pull_request:
+    paths: &paths [api/**, knowledge/**, deploy/**, compose.yaml, .dockerignore, .github/workflows/api.yml]
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg18
+        env:
+          POSTGRES_USER: meet
+          POSTGRES_DB: meet_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5544:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U meet" --health-interval 5s --health-retries 12
+    env:
+      FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.models
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/cache@v6
+        with:
+          path: .models
+          key: models-${{ hashFiles('api/app/knowledge.py') }}
+          restore-keys: models-
+      - run: uv sync --frozen
+      - run: uv run pytest
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --file api/Dockerfile --tag api .
+      - name: The image imports and serves the approved questions
+        run: |
+          docker run --detach --name api --publish 8000:8000 api uvicorn app.main:app --host 0.0.0.0
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/suggestions
+      - name: The production stack is valid
+        run: |
+          cp .env.example .env
+          sed -i 's/=$/=test/' .env
+          docker compose config --quiet
+          docker run --rm --env API_DOMAIN=api.example.com --env API_KEY=test --volume ./deploy/caddy:/etc/caddy:ro \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+
+  deploy:
+    needs: [test, image]
+    # Off until the DEPLOY_HOST variable exists in the settings of the repository.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: production
+    timeout-minutes: 45
+    steps:
+      - name: Deploy this commit
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          (umask 077 && echo "$SSH_KEY" > ~/.ssh/deploy)
+          ssh -i ~/.ssh/deploy -o ServerAliveInterval=30 "deploy@$HOST" "$GITHUB_SHA"

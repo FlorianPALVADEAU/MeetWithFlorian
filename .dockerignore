@@ -1,0 +1,7 @@
+# Only what the API image needs; everything else, secrets included, never reaches the build.
+*
+!api/pyproject.toml
+!api/uv.lock
+!api/app
+!knowledge
+**/__pycache__
