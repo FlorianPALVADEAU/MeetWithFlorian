@@ -1,5 +1,7 @@
 ---
 title: "Working with AI"
+title_fr: "Travailler avec l'IA"
+link: https://github.com/FlorianPALVADEAU/Portfolio-2026-2027
 scene: monitor
 ---
 Florian directs AI agents to build software, and builds applications that run on AI. He picks the model that fits the job and gives it the context and tools it needs.
