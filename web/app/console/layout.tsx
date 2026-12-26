@@ -1,4 +1,4 @@
-import "./globals.css";
+import "./console.css";
 
 export const metadata = { title: "Meet Florian – console de test" };
 
