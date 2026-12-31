@@ -35,12 +35,13 @@ store = build_store()
 
 
 def limit_visitor(request: Request):
-    """The portfolio limits its own visitors, who all arrive from its server: it shows API_KEY to be let through."""
+    """The visitors of the portfolio all arrive from its server: it shows API_KEY, and says who is asking."""
     key = os.getenv("API_KEY")
-    if key and secrets.compare_digest(request.headers.get("authorization", "").encode(), f"Bearer {key}".encode()):
-        return
-    # Vercel writes this header itself, so a visitor cannot forge it. There is none on a computer, and no limit.
-    address = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    portfolio = key and secrets.compare_digest(
+        request.headers.get("authorization", "").encode(), f"Bearer {key}".encode())
+    # Vercel writes x-forwarded-for itself, so a visitor cannot forge it. There is none on a computer, and no limit.
+    # Anyone can write x-visitor: it counts only with the key.
+    address = request.headers.get("x-visitor" if portfolio else "x-forwarded-for", "").split(",")[0].strip()[:64]
     if address and count(store, f"visitor:{address}", VISITOR_WINDOW) > VISITOR_CALLS:
         raise HTTPException(429, "rate_limit")
 

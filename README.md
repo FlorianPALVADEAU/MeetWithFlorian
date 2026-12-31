@@ -111,8 +111,8 @@ can reach two processes. Without `REDIS_URL`, the API uses its own memory on a c
 6. In the portfolio, set `CHAT_API_URL` (`https://`, the domain, `/api`) and `CHAT_API_KEY` (the value of `API_KEY`),
    then redeploy it.
 
-One visitor can send 40 requests in 10 minutes. The portfolio limits its own visitors, who all arrive from its server:
-`API_KEY` lets its calls through.
+One visitor can send 40 requests in 10 minutes. The visitors of the portfolio all arrive from its server: it shows
+`API_KEY` and gives the address of each one in `X-Visitor`, so the same limit applies to them.
 
 ## Known limits
 
