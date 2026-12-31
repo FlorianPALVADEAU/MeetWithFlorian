@@ -221,7 +221,7 @@ def send(client, key, text):
 
 
 def test_conversation_flow(client):
-    """A ready-made question gets its approved answer, without the model. Asked again, the model takes over."""
+    """A ready-made question gets its approved answer, without the model. Asked again, it is the same."""
     key = client.post("/conversations", json={"lang": "fr"}).json()["id"]
     question = "Quelles certifications as-tu ?"
     events = send(client, key, question)
@@ -230,7 +230,7 @@ def test_conversation_flow(client):
     assert question not in events[3]["items"]
     body = client.get(f"/sources/{events[2]['sourceId']}").json()
     assert body["title"] and body["body"]
-    assert send(client, key, question)[0]["text"] != events[0]["text"] and main.usage["count"] == 1
+    assert send(client, key, question)[0]["text"] == events[0]["text"] and main.usage["count"] == 0
     assert client.delete(f"/conversations/{key}").status_code == 204
     assert client.post(f"/conversations/{key}/messages", json={"text": "a"}).status_code == 404
 
@@ -261,6 +261,12 @@ def test_suggestions_never_repeat_and_cover_everything():
         topic = entry["topic"]
     assert len(said) > main.MAX_MESSAGES
     assert suggest("en", said) == []
+
+
+def test_an_interested_visitor_is_shown_the_way_to_contact_him():
+    answers = [entry["fr_answer"] for entry in unsaid([])[:3]]
+    assert "Comment te contacter ?" not in suggest("fr", answers[:2])
+    assert suggest("fr", answers)[-1] == "Comment te contacter ?"
 
 
 def test_another_wording_counts_as_the_question():
@@ -297,7 +303,7 @@ def test_tell_me_more_goes_on_with_the_same_subject(client):
 def test_a_nod_goes_on_with_the_subject_in_the_language_of_the_page(client):
     key = client.post("/conversations", json={"lang": "en"}).json()["id"]
     texts = [send(client, key, text)[0]["text"] for text in ("Ok", "React or Vue?", "Ok")]
-    first, second = unsaid([], "competences")
+    first, second, *_ = unsaid([], "competences")
     assert texts == [find("Okay", "en")[0]["en_answer"], second["en_answer"], first["en_answer"]]
 
 

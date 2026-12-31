@@ -24,6 +24,26 @@
     still: strength training, downhill mountain biking, skiing, and one IRONMAN so far. The common thread is simple: I
     like taking an idea and making it real.
 
+- topic: suisse
+  fr: L'essentiel pour un recruteur ?
+  fr_also: ["Résume ton profil", "Résumez votre profil", "Ton profil en bref ?", "Ton profil en résumé ?"]
+  fr_answer: |-
+    En bref, pour se décider vite :
+    - Métier : développeur full-stack, plus de quatre ans de pratique, alternances comprises
+    - Technologies : TypeScript, React, Next.js, Node.js, NestJS, PostgreSQL, AWS, Kubernetes
+    - Langues : français, anglais C1, espagnol B1
+    - Lieu : cantons de Genève et de Vaud, en frontalier, présence sur site possible
+    - Date : dès septembre 2027
+  en: The essentials for a recruiter?
+  en_also: ["Summarise your profile", "Summarize your profile", "Your profile in short?"]
+  en_answer: |-
+    In short, for a quick decision:
+    - Job: full-stack developer, over four years of practice, apprenticeships included
+    - Technologies: TypeScript, React, Next.js, Node.js, NestJS, PostgreSQL, AWS, Kubernetes
+    - Languages: French, C1 English, B1 Spanish
+    - Place: the cantons of Geneva and Vaud, as a cross-border worker, on-site work is fine
+    - Date: from September 2027
+
 - topic: overbound
   fr: C'est quoi, Overbound ?
   fr_also: ["Parle-moi d'Overbound", "Parlez-moi d'Overbound", "Qu'est-ce qu'Overbound ?", "Parle-moi de ta course",
@@ -160,6 +180,8 @@
 - topic: competences
   fr: Quelle est ta stack technique ?
   fr_also: ["Ta stack ?", "Quelle est ta stack ?", "Quelle est votre stack ?", "Quelle est votre stack technique ?",
+    "Quelles technologies utilises-tu ?", "Quelles technologies utilisez-vous ?", "Quelles sont tes technologies ?",
+    "Quelles sont tes compétences techniques ?", "Quelles sont tes compétences ?", "Quelles sont vos compétences ?",
     "Quelles technologies maîtrises-tu ?", "Quelles technologies maîtrisez-vous ?"]
   fr_answer: |-
     Mon terrain de jeu, c'est TypeScript de bout en bout, de l'interface au serveur. Dans le détail :
@@ -583,14 +605,120 @@
     success.
 
 - topic: suisse
+  fr: As-tu un permis de travail suisse ?
+  fr_also: ["As-tu un permis de travail ?", "Avez-vous un permis de travail ?", "Tu as un permis de travail ?",
+    "Quel permis de travail as-tu ?", "As-tu un permis G ?", "Quel est ton permis de travail ?"]
+  fr_answer: >-
+    Aujourd'hui, je vis en France et j'y travaille. Je cherche en tant que frontalier français. Les démarches de permis
+    se règlent avec l'employeur, le plus simple est donc d'en parler directement avec le vrai Florian.
+  en: Do you have a Swiss work permit?
+  en_also: ["Do you have a work permit?", "What work permit do you have?", "Do you need a work permit?"]
+  en_answer: >-
+    Today I live in France and work there. I'm looking for a job as a French cross-border worker. The permit is settled
+    with the employer, so the simplest is to talk about it with the real Florian.
+
+- topic: competences
+  fr: Quelles langues parles-tu ?
+  fr_also: ["Quelles langues parlez-vous ?", "Parles-tu anglais ?", "Parlez-vous anglais ?", "Tu parles anglais ?",
+    "Quel est ton niveau d'anglais ?", "Quel est votre niveau d'anglais ?", "Parles-tu allemand ?", "Tu parles allemand ?"]
+  fr_answer: >-
+    Le français est ma langue maternelle. En anglais, j'ai un niveau C1, et je m'en sers avec des équipes
+    internationales. En espagnol, je suis au niveau B1. Mes notes ne citent aucune autre langue.
+  en: Which languages do you speak?
+  en_also: ["What languages do you speak?", "Do you speak French?", "Do you speak English?", "Do you speak German?",
+    "What is your level of English?", "How good is your English?"]
+  en_answer: >-
+    French is my mother tongue. My English is at level C1, and I use it with international teams. My Spanish is at level
+    B1. My notes mention no other language.
+
+- topic: assistant
+  fr: Mes questions sont-elles enregistrées ?
+  fr_also: ["Est-ce que mes questions sont enregistrées ?", "Que fais-tu de mes données ?",
+    "Que faites-vous de mes données ?", "La conversation est enregistrée ?", "Mes données sont-elles protégées ?"]
+  fr_answer: >-
+    Elles restent en mémoire le temps de la conversation, puis elles sont effacées après 30 minutes sans activité. Rien
+    n'est archivé. Quand la réponse n'est pas déjà écrite, le message passe par un modèle de langage sur Amazon Bedrock,
+    dans l'Union européenne.
+  en: Are my questions saved?
+  en_also: ["Is this conversation saved?", "Is this conversation recorded?", "What do you do with my data?",
+    "Are my questions recorded?"]
+  en_answer: >-
+    They stay in memory during the conversation, then they are deleted after 30 minutes without activity. Nothing is
+    archived. When the answer is not already written, the message goes through a language model on Amazon Bedrock, in the
+    European Union.
+
+- topic: assistant
+  fr: Comment ce site est-il construit ?
+  fr_also: ["Comment as-tu construit ce site ?", "Comment ce site a été construit ?", "Comment tu as fait ce site ?",
+    "Avec quoi est fait ce site ?"]
+  fr_answer: >-
+    Côté page, Next.js, avec three.js pour le bureau en 3D. Côté serveur, Python et FastAPI, avec pgvector pour retrouver
+    les bonnes notes. Les réponses aux questions proposées ont été relues par Florian. Pour les autres, un modèle de
+    langage rédige, puis le texte est comparé aux notes avant d'être montré.
+  en: How is this site built?
+  en_also: ["How was this site built?", "How did you build this site?", "What is this site made with?"]
+  en_answer: >-
+    For the page, Next.js, with three.js for the 3D office. For the server, Python and FastAPI, with pgvector to find the
+    right notes. Florian approved the answers to the suggested questions. For the others, a language model writes, then
+    the text is compared with the notes before it is shown.
+
+- topic: loisirs
+  fr: Que fais-tu le week-end ?
+  fr_also: ["Tu fais quoi le week-end ?", "Tu fais quoi le weekend ?", "Quels sont tes loisirs ?", "Tes loisirs ?",
+    "Quels sont vos loisirs ?", "Que fais-tu de ton temps libre ?", "Tes passions ?"]
+  fr_answer: >-
+    Surtout du sport, si possible dehors : du VTT de descente, du ski l'hiver, des courses d'obstacles, et de la
+    musculation. Le reste du temps, j'aime voyager, cuisiner et jouer avec des objets connectés.
+  en: What do you do at the weekend?
+  en_also: ["What do you do on weekends?", "What are your hobbies?", "Your hobbies?", "What do you do for fun?"]
+  en_answer: >-
+    Mostly sport, outdoors when I can: downhill mountain biking, skiing in winter, obstacle races, and strength training.
+    The rest of the time, I like travelling, cooking and playing with connected devices.
+
+- topic: overbound
+  fr: Comment devenir partenaire d'Overbound ?
+  fr_also: ["Cherches-tu des partenaires ?", "Cherchez-vous des partenaires ?", "Peut-on devenir partenaire ?",
+    "Je veux devenir partenaire", "Cherchez-vous des sponsors ?", "Qui sont les partenaires d'Overbound ?"]
+  fr_answer: >-
+    La première édition a réuni 11 partenaires, dont Fitness Park, Rossignol, Au Vieux Campeur et Intersport. Pour parler
+    de la suivante, il faut passer par le formulaire de contact, et c'est Florian qui reprend la main.
+  en: How can I become a partner of Overbound?
+  en_also: ["Are you looking for partners?", "Are you looking for sponsors?", "Who are the partners of Overbound?",
+    "Can we become a partner?"]
+  en_answer: >-
+    The first edition brought together 11 partners, including Fitness Park, Rossignol, Au Vieux Campeur and Intersport.
+    To talk about the next one, use the contact form, and Florian takes over from there.
+
+- topic: contact
+  fr: Peux-tu créer un site pour mon entreprise ?
+  fr_also: ["Tu fais des sites pour des entreprises ?", "Pouvez-vous créer un site pour mon entreprise ?",
+    "Tu travailles pour des clients ?", "Tu es freelance ?", "Êtes-vous freelance ?", "Combien coûte un site ?",
+    "Tu fais des sites internet ?", "Faites-vous des sites internet ?"]
+  fr_answer: >-
+    Mes notes parlent d'un poste de développeur, pas de missions pour des clients. Je ne vais donc promettre ni prix ni
+    délai. Pour voir ce que je sais faire, il y a la vente de billets d'Overbound, que j'ai développée seul. Et pour
+    présenter un projet, le formulaire de contact arrive chez Florian.
+  en: Can you build a website for my company?
+  en_also: ["Do you build websites for companies?", "Do you work for clients?", "Are you a freelancer?",
+    "How much does a website cost?", "Do you do freelance work?"]
+  en_answer: >-
+    My notes are about a developer position, not about work for clients. So I won't promise a price or a date. To see what
+    I can do, look at the ticket sales of Overbound, which I developed alone. And to describe a project, the contact form
+    reaches Florian.
+
+- topic: suisse
   fr: Quand es-tu disponible ?
   fr_also: ["Quand êtes-vous disponible ?", "Tu es disponible quand ?", "Quand peux-tu commencer ?",
+    "Es-tu disponible ?", "Êtes-vous disponible ?", "Tu es disponible ?", "À partir de quand es-tu disponible ?",
+    "Es-tu disponible pour un poste à Genève ?", "Es-tu disponible pour travailler en Suisse ?",
+    "Quel est ton préavis ?", "Quel est votre préavis ?",
     "Quand pouvez-vous commencer ?", "Quelle est ta disponibilité ?", "Quelles sont vos disponibilités ?"]
   fr_answer: >-
     À partir de septembre 2027. Le jour exact se cale ensemble, et on peut très bien commencer à en parler dès
     maintenant : le bouton Contact est en haut de la page.
   en: When are you available?
-  en_also: ["When can you start?", "What is your availability?", "When could you start?"]
+  en_also: ["When can you start?", "What is your availability?",
+    "Are you available?", "What is your notice period?", "Are you available to work in Switzerland?", "When could you start?"]
   en_answer: >-
     From September 2027. We can settle the exact day together, and nothing stops us from talking about it now: the
     Contact button is at the top of the page.

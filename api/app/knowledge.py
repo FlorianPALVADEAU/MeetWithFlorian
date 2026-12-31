@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 
 import psycopg
@@ -46,11 +47,21 @@ class Source:
     score: float = 1.0
 
 
+# By default the model goes to the temporary folder, which macOS empties: 2.2 GB to download again.
+MODEL_DIR = os.getenv("FASTEMBED_CACHE_PATH") or str(Path.home() / ".cache/fastembed")
+_loading = Lock()
+
+
 @cache
-def _embedder():
+def _load_embedder():
     from fastembed import TextEmbedding
 
-    return TextEmbedding(EMBEDDING_MODEL)
+    return TextEmbedding(EMBEDDING_MODEL, cache_dir=MODEL_DIR)
+
+
+def _embedder():
+    with _loading:  # questions that arrive together must not each load it
+        return _load_embedder()
 
 
 def embed(texts: list[str], role: str) -> list[str]:
