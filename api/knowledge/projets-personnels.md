@@ -7,7 +7,7 @@ scene: monitor
 Personal projects, not employment experience.
 
 ## Meet Florian
-Meet Florian is this conversational portfolio (Python, FastAPI, pgvector, Next.js). It is not finished: it is currently in development.
+Meet Florian is this conversational portfolio (Python, FastAPI, Next.js, on Vercel). It is not finished: it is currently in development.
 
 ## Peak
 Peak is a ski resort simulation in Java and Angular. Its status is planned: it is not in development and not delivered.

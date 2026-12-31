@@ -10,6 +10,7 @@ import yaml
 from .knowledge import KNOWLEDGE_DIR, Lang
 
 COUNT = 3
+INTERESTED = 3  # answers read
 FILE = KNOWLEDGE_DIR / "answers.yaml"
 # Ways to say "tell me more", or only to nod, without any subject of their own.
 MORE: dict[Lang, set[str]] = {
@@ -81,11 +82,15 @@ def following(text: str, lang: Lang, topic: str | None, said: list[str]) -> tupl
 
 
 def suggest(lang: Lang, said: list[str] = [], topic: str | None = None) -> list[str]:
-    """Up to COUNT questions not answered yet: two on the current topic, then other topics for variety."""
+    """Up to COUNT questions not answered yet: two on the current topic, then other topics for variety.
+
+    A visitor who has read several answers is interested: the last question becomes the way to contact Florian."""
     left = unsaid(said)
+    contact = [q for q in left if q["topic"] == "contact"][:len(said) >= INTERESTED]
+    left = [q for q in left if q not in contact]
     picked = [q for q in left if q["topic"] == topic][:COUNT - 1]
     for q in left:
         if len(picked) < COUNT and q["topic"] not in {topic, *(p["topic"] for p in picked)}:
             picked.append(q)
     picked += [q for q in left if q not in picked][:COUNT - len(picked)]  # few topics left: repeat one
-    return [q[lang] for q in picked]
+    return [q[lang] for q in picked[:COUNT - len(contact)] + contact]

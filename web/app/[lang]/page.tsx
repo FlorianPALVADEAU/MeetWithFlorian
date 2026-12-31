@@ -8,7 +8,7 @@ const API = process.env.API_URL ?? "http://127.0.0.1:8000";
 /** The first questions are in the first HTML. If the API is late or down, the browser asks for them again. */
 async function firstQuestions(lang: Lang): Promise<string[]> {
   try {
-    const response = await fetch(`${API}/suggestions?lang=${lang}`, { cache: "no-store", signal: AbortSignal.timeout(2000) });
+    const response = await fetch(new URL(`api/suggestions?lang=${lang}`, API), { cache: "no-store", signal: AbortSignal.timeout(2000) });
     return response.ok ? await response.json() : [];
   } catch {
     return [];

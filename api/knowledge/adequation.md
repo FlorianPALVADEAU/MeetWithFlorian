@@ -2,6 +2,12 @@
 title: "Fit for a role and limits"
 title_fr: "Ce qui colle, ce qui manque"
 scene: monitor
+words: >-
+  manque lacunes points faibles corresponds colle adapté opérationnel tout de suite expérience années dix ans senior
+  junior encadrer gérer diriger manager équipe lead chef de projet hésite autre candidat profil prendre plutôt Java
+  Angular .NET C# Go Rust PHP Kubernetes production clusters
+  lack missing weak fit suitable ready first day experience years ten senior junior lead manage run team manager project
+  hesitate other another candidate instead choose rather know production
 ---
 For questions about his fit for a role, what he lacks, or a comparison with another candidate.
 

@@ -3,7 +3,7 @@ export type Source = { id: string; title: string; link: string | null };
 export type StreamEvent =
   | { type: "answer"; text: string; lang: Lang }
   | { type: "sources"; items: Source[] }
-  | { type: "show_evidence"; target: string; sourceId: string }
+  | { type: "show_evidence"; target: "medal" | "monitor" | "certificates"; sourceId: string }
   | { type: "suggestions"; items: string[] };
 
 const TIMEOUT = 25_000; // ms: longer than the slowest answer of the API
