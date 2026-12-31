@@ -16,6 +16,8 @@ type Exchange = { question: string; text?: string; lang?: Lang; sources?: Source
 // Loaded after the page, and only in the browser: the conversation never waits for the 3D scene.
 const Stage = dynamic(() => import("./scene/stage"), { ssr: false });
 
+const KEYBOARD = 120; // pixels: a browser bar is lower than this, a phone keyboard is higher
+const SWIPE = 30; // pixels
 const PAUSE = 450; // ms: the question settles before the answer, even when the answer is instant
 
 export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; firstQuestions: string[] }) {
@@ -33,6 +35,10 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
   const scroller = useRef<HTMLElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const pins = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const sent = useRef(false); // a question left while the phone keyboard was open
+  const swipe = useRef(0);
+  const [tall, setTall] = useState(false); // on a phone, the conversation covers most of the scene
   const [ready, setReady] = useState(false); // the 3D scene is on screen
   const [flat, setFlat] = useState(false); // this browser cannot draw the scene
   const t = TEXT[lang];
@@ -75,8 +81,36 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
     return () => observer.disconnect();
   }, [exchanges]);
 
+  // The question goes to the top, its answer has the space below. Only the conversation scrolls, never the page.
+  const showLast = () => scroller.current!.scrollTo({ top: last.current?.offsetTop ?? 0 });
+
+  // A phone keyboard covers the page, and iOS then pushes the page up. Keep the page in the part that stays visible.
   useEffect(() => {
-    last.current?.scrollIntoView({ block: "start" }); // the question goes to the top, its answer has the space below
+    const visible = window.visualViewport;
+    if (!visible) return;
+    const fit = () => {
+      if (visible.scale > 1.01) return; // the visitor zooms: not a keyboard
+      const { style, dataset } = page.current!;
+      const open = document.activeElement === field.current && document.documentElement.clientHeight - visible.height > KEYBOARD;
+      if (open) {
+        dataset.keyboard = "true";
+        style.setProperty("--top", `${visible.offsetTop}px`);
+        style.setProperty("--height", `${visible.height}px`);
+        page.current!.scrollTop = 0;
+      } else if (dataset.keyboard) {
+        delete dataset.keyboard;
+        scrollTo(0, 0);
+        if (sent.current) showLast(); // the conversation had no height when the question left
+        sent.current = false;
+      }
+    };
+    visible.addEventListener("resize", fit);
+    visible.addEventListener("scroll", fit);
+    return () => { visible.removeEventListener("resize", fit); visible.removeEventListener("scroll", fit); };
+  }, []);
+
+  useEffect(() => {
+    if (exchanges.length) showLast();
     if (!busy) return;
     // The clicked button is hidden: keep keyboard and screen reader users where the answer appears.
     if (document.activeElement !== field.current) last.current?.focus({ preventScroll: true });
@@ -88,6 +122,7 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
     setBusy(true);
     setDraft("");
     setExchanges([...before, { question }]);
+    sent.current = page.current!.dataset.keyboard === "true";
     if (matchMedia("(pointer: coarse)").matches) field.current?.blur(); // free the space of the phone keyboard
     const exchange: Exchange = { question };
     try {
@@ -115,6 +150,7 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
     conversation.close().catch(() => {}); // the API forgets it by itself after 30 minutes
     setExchanges([]);
     setOver(false);
+    setTall(false);
     refresh(lang);
     title.current?.focus(); // the button is gone: start again from the title, which is read aloud
   }
@@ -134,7 +170,7 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
   );
 
   return (
-    <div className="page" data-ready={ready || undefined} data-flat={flat || undefined} data-open={exchanges.length > 0 || undefined}>
+    <div className="page" ref={page} data-tall={tall || undefined} data-ready={ready || undefined} data-flat={flat || undefined} data-open={exchanges.length > 0 || undefined}>
       <a className="skip" href="#question">{t.skip}</a>
       <div className="stage" aria-hidden="true">
         <Guard onError={() => { setReady(false); setFlat(true); }}>
@@ -150,6 +186,8 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
       </div>
       <header>
         <nav>
+          {/* In the bar on a wide screen, behind the menu button on a phone. */}
+          <div className="links" id="menu" popover="auto">
           <NewTab href={t.home} label={t.newTab} className="home">
             <span className="logo" role="img" aria-label="Florian Palvadeau" />
           </NewTab>
@@ -163,6 +201,12 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
             </svg>
           </NewTab>
           <NewTab href={t.cv} label={t.newTab}>CV</NewTab>
+          </div>
+          <button className="menu" popoverTarget="menu" aria-label={t.menu}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M4 8h16M4 16h16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
           <NewTab href={t.contact} label={t.newTab} className="primary">Contact</NewTab>
         </nav>
       </header>
@@ -171,17 +215,31 @@ export function Chat({ initialLang, firstQuestions }: { initialLang: Lang; first
         <Image src={portrait} alt="Florian Palvadeau" width={144} height={144} priority />
       </div>
       <div className="panel" style={{ "--word": `${WORD}ms` } as CSSProperties}>
-      <div className="who">
+      <div
+        className="who"
+        onTouchStart={(event) => { swipe.current = event.touches[0].clientY; }}
+        onTouchEnd={(event) => {
+          const move = event.changedTouches[0].clientY - swipe.current;
+          if (exchanges.length && Math.abs(move) > SWIPE) setTall(move < 0);
+        }}
+      >
         <Image src={portrait} alt="" width={40} height={40} />
         <p>
           <strong>Florian</strong> <span className="ai">{t.ai}</span>
           <span className="badge">{t.badge}</span>
         </p>
         {exchanges.length > 0 && !busy && !over && (
-          <button onClick={restart}>
+          <button className="restart" onClick={restart}>
             <span>{t.restart}</span>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+        {exchanges.length > 0 && (
+          <button className="enlarge" aria-label={t.enlarge} aria-expanded={tall} onClick={() => setTall(!tall)}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         )}

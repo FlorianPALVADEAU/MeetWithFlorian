@@ -123,7 +123,7 @@ function Reflections({ intensity }: { intensity: number }) {
 }
 
 function Camera({ view, pins, play, still, onReady }: Pick<StageProps, "view" | "pins" | "onReady"> & { play: RefObject<Play>; still: boolean }) {
-  const invalidate = useThree((state) => state.invalidate);
+  const { invalidate, gl } = useThree();
   const area = useRef<{ x: number; y: number; w: number; h: number }>(null);
   const now = useRef<{ look: Vector3; from: Vector3; distance: number; x: number; y: number }>(null);
   const point = useMemo(() => new Vector3(), []);
@@ -131,7 +131,8 @@ function Camera({ view, pins, play, still, onReady }: Pick<StageProps, "view" | 
   useEffect(() => {
     const measure = () => {
       const { x, y, width, height } = view.current!.getBoundingClientRect();
-      area.current = { x: x + width / 2, y: y + height / 2, w: Math.max(width, 1), h: Math.max(height, 1) };
+      const { x: left, y: top } = gl.domElement.getBoundingClientRect();
+      area.current = { x: x - left + width / 2, y: y - top + height / 2, w: Math.max(width, 1), h: Math.max(height, 1) };
       invalidate();
     };
     const observer = new ResizeObserver(measure);
@@ -139,7 +140,7 @@ function Camera({ view, pins, play, still, onReady }: Pick<StageProps, "view" | 
     addEventListener("resize", measure);
     measure();
     return () => { observer.disconnect(); removeEventListener("resize", measure); };
-  }, [view, invalidate]);
+  }, [view, gl, invalidate]);
 
   useFrame(({ camera: base, size }, elapsed) => {
     const camera = base as PerspectiveCamera;

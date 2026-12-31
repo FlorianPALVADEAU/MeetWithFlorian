@@ -12,7 +12,7 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
   ],
-  interactiveWidget: "resizes-content", // the question field stays above the phone keyboard
+  interactiveWidget: "resizes-visual", // as on iOS: the page makes room for the phone keyboard by itself (chat.tsx)
 };
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
