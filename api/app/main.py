@@ -1,7 +1,9 @@
+import asyncio
 import json
 import os
 import time
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
@@ -28,7 +30,21 @@ class Message(BaseModel):
     text: str = Field(min_length=1, max_length=500)
 
 
-app = FastAPI(title="Meet Florian API")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Loads the search model before the first question needs it, and forgets old conversations on time."""
+    async def forget():
+        while True:
+            await asyncio.sleep(60)
+            purge()
+
+    tasks = [asyncio.create_task(asyncio.to_thread(knowledge.embed, ["warm up"], "query")), asyncio.create_task(forget())]
+    yield
+    for task in tasks:
+        task.cancel()
+
+
+app = FastAPI(title="Meet Florian API", lifespan=lifespan)
 model = build_model()
 sessions: dict[str, dict] = {}  # memory only: raw conversations are never persisted
 usage = {"day": None, "count": 0}
@@ -36,8 +52,8 @@ usage = {"day": None, "count": 0}
 
 def purge():
     now = time.monotonic()
-    for key in [k for k, v in sessions.items() if now - v["seen"] > SESSION_TTL]:
-        del sessions[key]
+    for key in [k for k, v in list(sessions.items()) if now - v["seen"] > SESSION_TTL]:
+        sessions.pop(key, None)
 
 
 @app.get("/suggestions")
@@ -69,8 +85,6 @@ def send(key: str, body: Message):
     lang = body.lang or session["lang"]
     before = said(session["history"])
     ready = following(body.text, lang, session["topic"], before) or find(body.text, lang)
-    if ready and ready[0][f"{ready[1]}_answer"] in before:
-        ready = None  # asked again: the model says it differently
     if session["count"] >= MAX_MESSAGES:
         raise HTTPException(429, "session_limit")
     if not ready and usage["count"] >= DAILY_CAP:  # approved answers cost nothing, so they always work
