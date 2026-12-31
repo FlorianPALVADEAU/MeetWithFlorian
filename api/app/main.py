@@ -18,7 +18,7 @@ from .suggestions import find, following, suggest
 SESSION_TTL = 30 * 60
 MAX_MESSAGES = 20
 DAILY_CAP = int(os.getenv("DAILY_MESSAGE_CAP", "200"))  # bounds Bedrock spend
-VISITOR_CALLS, VISITOR_WINDOW = 40, 10 * 60  # one visitor must not use up what every visitor shares
+VISITOR_CALLS, VISITOR_WINDOW = 100, 10 * 60  # one visitor must not use up what every visitor shares
 
 
 class NewConversation(BaseModel):
