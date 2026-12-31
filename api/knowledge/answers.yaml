@@ -652,15 +652,17 @@
   fr_also: ["Comment as-tu construit ce site ?", "Comment ce site a été construit ?", "Comment tu as fait ce site ?",
     "Avec quoi est fait ce site ?"]
   fr_answer: >-
-    Côté page, Next.js, avec three.js pour le bureau en 3D. Côté serveur, Python et FastAPI, sur Vercel, et une recherche
-    qui classe les bonnes notes en premier. Les réponses aux questions proposées ont été relues par Florian. Pour les autres, un modèle de
-    langage rédige, puis le texte est comparé aux notes avant d'être montré.
+    Côté page, Next.js, avec three.js pour le bureau en 3D. Je ne suis pas spécialiste de three.js : tout le front-end a
+    été développé à l'aide de l'intelligence artificielle, et moi, j'ai fixé la direction, testé et fait corriger. Côté
+    serveur, Python et FastAPI, sur Vercel. J'ai validé moi-même les réponses aux questions proposées. Pour les
+    autres, un modèle de langage rédige à partir de mes notes, et le texte est contrôlé avant d'être montré.
   en: How is this site built?
   en_also: ["How was this site built?", "How did you build this site?", "What is this site made with?"]
   en_answer: >-
-    For the page, Next.js, with three.js for the 3D office. For the server, Python and FastAPI, on Vercel, and a search that
-    puts the right notes first. Florian approved the answers to the suggested questions. For the others, a language model writes, then
-    the text is compared with the notes before it is shown.
+    For the page, Next.js, with three.js for the 3D office. I'm no three.js specialist: the whole front end was developed
+    with the help of artificial intelligence, while I set the direction, tested and asked for corrections. For the
+    server, Python and FastAPI, on Vercel. I approved the answers to the suggested questions myself. For the others, a
+    language model writes from my notes, and the text is checked before it is shown.
 
 - topic: loisirs
   fr: Que fais-tu le week-end ?
