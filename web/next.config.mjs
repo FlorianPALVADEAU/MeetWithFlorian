@@ -4,6 +4,8 @@ const api = process.env.API_URL ?? "http://127.0.0.1:8000";
 const scene = { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" };
 
 export default {
+  // As Vercel services, /_next/image answers 404. The pictures are small WebP files: serve them as they are.
+  images: { unoptimized: true },
   async headers() {
     return ["models", "scene", "florian"].map((folder) => ({ source: `/${folder}/:file*`, headers: [scene] }));
   },
