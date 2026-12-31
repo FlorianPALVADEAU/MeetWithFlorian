@@ -2,7 +2,7 @@
 name = "meet-florian-api"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["fastapi", "uvicorn", "pydantic", "pyyaml", "boto3", "psycopg[binary]", "fastembed"]
+dependencies = ["fastapi", "uvicorn", "pydantic", "pyyaml", "boto3", "redis"]
 
 [dependency-groups]
 dev = ["pytest", "httpx"]

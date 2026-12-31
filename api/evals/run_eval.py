@@ -17,7 +17,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-BASE = os.getenv("EVAL_API_URL", "http://127.0.0.1:8000")
+BASE = os.getenv("EVAL_API_URL", "http://127.0.0.1:8000") + "/api"
 QUESTIONS = Path(__file__).with_name("questions.json")
 JOBS = 1  # conversations at the same time: with 2, Bedrock throttles a new AWS account and good answers fail
 

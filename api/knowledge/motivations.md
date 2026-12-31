@@ -1,6 +1,7 @@
 ---
 title: "Motivations and personality"
 title_fr: "Motivations et personnalité"
+words: apporter apporterais équipe valeur bring team value
 scene: monitor
 ---
 What Florian is most proud of, his greatest achievement: his professional and entrepreneurial path, and his sporting achievements, such as completing a full-distance IRONMAN in Barcelona in 2024 in 11 hours 23 minutes and running Spartan Races.

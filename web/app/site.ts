@@ -1,2 +1,3 @@
-/** Public address of the page, for shared links and search engines. Set it at build time. */
-export const SITE = process.env.SITE_URL ?? "http://localhost:3000";
+/** Public address of the page, for shared links and search engines. Vercel gives its shortest production domain. */
+const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const SITE = domain ? `https://${domain}` : "http://localhost:3000";

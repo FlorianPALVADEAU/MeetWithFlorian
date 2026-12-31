@@ -636,14 +636,14 @@
   fr_also: ["Est-ce que mes questions sont enregistrées ?", "Que fais-tu de mes données ?",
     "Que faites-vous de mes données ?", "La conversation est enregistrée ?", "Mes données sont-elles protégées ?"]
   fr_answer: >-
-    Elles restent en mémoire le temps de la conversation, puis elles sont effacées après 30 minutes sans activité. Rien
+    Elles sont gardées le temps de la conversation, puis elles sont effacées après 30 minutes sans activité. Rien
     n'est archivé. Quand la réponse n'est pas déjà écrite, le message passe par un modèle de langage sur Amazon Bedrock,
     dans l'Union européenne.
   en: Are my questions saved?
   en_also: ["Is this conversation saved?", "Is this conversation recorded?", "What do you do with my data?",
     "Are my questions recorded?"]
   en_answer: >-
-    They stay in memory during the conversation, then they are deleted after 30 minutes without activity. Nothing is
+    They are kept during the conversation, then they are deleted after 30 minutes without activity. Nothing is
     archived. When the answer is not already written, the message goes through a language model on Amazon Bedrock, in the
     European Union.
 
@@ -652,14 +652,14 @@
   fr_also: ["Comment as-tu construit ce site ?", "Comment ce site a été construit ?", "Comment tu as fait ce site ?",
     "Avec quoi est fait ce site ?"]
   fr_answer: >-
-    Côté page, Next.js, avec three.js pour le bureau en 3D. Côté serveur, Python et FastAPI, avec pgvector pour retrouver
-    les bonnes notes. Les réponses aux questions proposées ont été relues par Florian. Pour les autres, un modèle de
+    Côté page, Next.js, avec three.js pour le bureau en 3D. Côté serveur, Python et FastAPI, sur Vercel, et une recherche
+    qui classe les bonnes notes en premier. Les réponses aux questions proposées ont été relues par Florian. Pour les autres, un modèle de
     langage rédige, puis le texte est comparé aux notes avant d'être montré.
   en: How is this site built?
   en_also: ["How was this site built?", "How did you build this site?", "What is this site made with?"]
   en_answer: >-
-    For the page, Next.js, with three.js for the 3D office. For the server, Python and FastAPI, with pgvector to find the
-    right notes. Florian approved the answers to the suggested questions. For the others, a language model writes, then
+    For the page, Next.js, with three.js for the 3D office. For the server, Python and FastAPI, on Vercel, and a search that
+    puts the right notes first. Florian approved the answers to the suggested questions. For the others, a language model writes, then
     the text is compared with the notes before it is shown.
 
 - topic: loisirs

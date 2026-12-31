@@ -8,7 +8,8 @@ export default {
     return ["models", "scene", "florian"].map((folder) => ({ source: `/${folder}/:file*`, headers: [scene] }));
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${api}/:path*` }];
+    // In development. On Vercel, vercel.json sends these calls to the API before they reach the page.
+    return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
   },
   async redirects() {
     // A browser that asks for French first gets French, all the others English.

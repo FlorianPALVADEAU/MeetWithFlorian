@@ -1,59 +1,91 @@
 import json
-import os
-from functools import partial
+import time
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import knowledge, main
-from app.answer import REPEATED, UNAVAILABLE, UNSUPPORTED, answer, question_language
+from app import knowledge, main, store
+from app.answer import REPEATED, UNAVAILABLE, UNSUPPORTED, answer, question_language, retrieve
 from app.checks import fresh, known, supported
 from app.model import RecordedModel, request
 from app.suggestions import COUNT, find, ready, suggest, unsaid, wordings
 
-URL = os.getenv("TEST_DATABASE_URL", "postgresql://meet@127.0.0.1:5544/meet_test")
-search = partial(knowledge.search, url=URL)
-
-
-@pytest.fixture(scope="session", autouse=True)
-def indexed():
-    knowledge.ingest(URL)
 
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(knowledge, "search", search)
-    monkeypatch.setattr(knowledge, "document", partial(knowledge.document, url=URL))
+    monkeypatch.setattr(main, "store", store.Memory())
     monkeypatch.setattr(main, "model", RecordedModel())
-    monkeypatch.setattr(main, "usage", {"day": None, "count": 0})
-    return TestClient(main.app)
+    return TestClient(main.app, base_url="http://test/api/")
 
 
-def test_ingestion_is_incremental(tmp_path):
-    doc = tmp_path / "a.md"
-    doc.write_text("---\ntitle: A\n---\nun\n## Deux\ndeux\n")
-    try:
-        knowledge.ingest(URL, tmp_path)
-        assert knowledge.ingest(URL, tmp_path) == {"indexed": 0, "removed": 0, "unchanged": 1}
-        doc.unlink()
-        assert knowledge.ingest(URL, tmp_path)["removed"] == 1
-        assert knowledge.document("a", URL) is None
-    finally:
-        knowledge.ingest(URL)
+def calls():
+    """How many questions went to the model today."""
+    return int(main.store.get(f"calls:{time.strftime('%Y-%m-%d')}") or 0)
 
 
 @pytest.mark.parametrize("question,expected", [
-    ("Parle-moi d'Overbound", {"overbound", "plateforme-overbound"}),
-    ("Tu as déjà encadré une équipe ?", {"overbound", "adequation"}),
-    ("Quelles certifications as-tu ?", {"certifications"}),
-    ("Pour quels clients as-tu travaillé chez Neurones ?", {"neurones"}),
-    ("Which languages do you speak?", {"competences"}),
-    ("Can you start on Monday?", {"suisse"}),
+    ("Parle-moi d'Overbound", "overbound"),
+    ("Tu as déjà encadré une équipe ?", "adequation"),
+    ("Quelles certifications as-tu ?", "certifications"),
+    ("Pour quels clients as-tu travaillé chez Neurones ?", "neurones"),
+    ("Which languages do you speak?", "competences"),
+    ("Can you start on Monday?", "suisse"),
+    ("Do you know Rust?", "adequation"),
+    ("As-tu bien 10 ans d'expérience ?", "adequation"),
+    ("What was your finishing time at the IRONMAN?", "loisirs"),
 ])
 def test_search_ranks_the_right_sheet_high_and_drops_none(question, expected):
-    found = [s.id for s in search(question)]
-    assert expected & set(found[:6])
+    found = [s.id for s in knowledge.search(question)]
+    assert expected in found[:3]
     assert set(found) == {path.stem for path in knowledge.KNOWLEDGE_DIR.glob("*.md")}
+
+
+def test_a_question_without_a_subject_follows_the_previous_exchange():
+    history = [{"role": "user", "content": [{"text": "Où as-tu travaillé avant ?"}]},
+               {"role": "assistant", "content": [{"text": "Chez Neurones IT, pour LVMH et Kering."}]}]
+    assert retrieve("Et tu y faisais quoi ?", knowledge.search, history)[0].id == "neurones"
+    assert retrieve("Tu parles espagnol ?", knowledge.search, history)[0].id == "competences"
+
+
+def test_a_question_without_any_known_word_does_not_bring_the_limits():
+    sent = []
+
+    class Spy:
+        def answer(self, question, lang, sources, history, note):
+            sent.extend(s.id for s in sources)
+            return json.dumps(reply("Bonjour.", "chat", []))
+
+    answer("Zzz ?", "fr", knowledge.search, Spy(), [])
+    assert sent and "adequation" not in sent
+
+
+def test_one_visitor_cannot_use_up_what_all_share(client, monkeypatch):
+    monkeypatch.setattr(main, "VISITOR_CALLS", 2)
+    monkeypatch.setenv("API_KEY", "secret")
+    def ask(address, **headers):
+        return client.post("conversations", json={}, headers={"X-Forwarded-For": address, **headers}).status_code
+    assert [ask("1.1.1.1") for _ in range(3)] == [201, 201, 429]
+    assert ask("2.2.2.2") == 201
+    assert ask("1.1.1.1", Authorization="Bearer wrong") == 429
+    assert ask("1.1.1.1", Authorization="Bearer secret") == 201
+
+
+def test_memory_forgets_on_time(monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(store.time, "monotonic", lambda: now[0])
+    memory = store.Memory()
+    memory.set("a", "1", ex=10)
+    assert [store.count(memory, "n", 10) for _ in range(2)] == [1, 2]
+    now[0] = 10
+    assert memory.get("a") is None and store.count(memory, "n", 10) == 1
+
+
+def test_vercel_needs_a_database(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    with pytest.raises(KeyError):
+        store.build_store()
 
 
 class Scripted:
@@ -142,9 +174,9 @@ def test_refusals_change_during_a_conversation():
 
 
 def test_small_talk_is_answered_word_for_word_and_never_offered(client):
-    key = client.post("/conversations", json={"lang": "fr"}).json()["id"]
+    key = client.post("conversations", json={"lang": "fr"}).json()["id"]
     events = send(client, key, "Salut !")
-    assert [e["type"] for e in events] == ["answer", "suggestions"] and main.usage["count"] == 0
+    assert [e["type"] for e in events] == ["answer", "suggestions"] and calls() == 0
     assert all("topic" in find(text)[0] for text in suggest("fr") + suggest("en"))
 
 
@@ -216,37 +248,37 @@ def test_an_approved_answer_already_given_is_not_shown_to_the_model_again():
 
 
 def send(client, key, text):
-    response = client.post(f"/conversations/{key}/messages", json={"text": text})
+    response = client.post(f"conversations/{key}/messages", json={"text": text})
     return [json.loads(line) for line in response.text.splitlines()]
 
 
 def test_conversation_flow(client):
     """A ready-made question gets its approved answer, without the model. Asked again, it is the same."""
-    key = client.post("/conversations", json={"lang": "fr"}).json()["id"]
+    key = client.post("conversations", json={"lang": "fr"}).json()["id"]
     question = "Quelles certifications as-tu ?"
     events = send(client, key, question)
     assert [e["type"] for e in events] == ["answer", "sources", "show_evidence", "suggestions"]
-    assert events[0]["text"] == find(question)[0]["fr_answer"] and main.usage["count"] == 0
+    assert events[0]["text"] == find(question)[0]["fr_answer"] and calls() == 0
     assert question not in events[3]["items"]
-    body = client.get(f"/sources/{events[2]['sourceId']}").json()
+    body = client.get(f"sources/{events[2]['sourceId']}").json()
     assert body["title"] and body["body"]
-    assert send(client, key, question)[0]["text"] == events[0]["text"] and main.usage["count"] == 0
-    assert client.delete(f"/conversations/{key}").status_code == 204
-    assert client.post(f"/conversations/{key}/messages", json={"text": "a"}).status_code == 404
+    assert send(client, key, question)[0]["text"] == events[0]["text"] and calls() == 0
+    assert client.delete(f"conversations/{key}").status_code == 204
+    assert client.post(f"conversations/{key}/messages", json={"text": "a"}).status_code == 404
 
 
 def test_titles_follow_the_language_of_the_question(client):
-    key = client.post("/conversations", json={"lang": "fr"}).json()["id"]
+    key = client.post("conversations", json={"lang": "fr"}).json()["id"]
     titles = [send(client, key, q)[1]["items"][0]["title"] for q in ("Comment te contacter ?", "Are you a bot?")]
     assert titles == ["Contact et CV", "About this AI"]
 
 
 def test_next_questions_can_change_language(client):
-    key = client.post("/conversations", json={"lang": "fr"}).json()["id"]
+    key = client.post("conversations", json={"lang": "fr"}).json()["id"]
     items = send(client, key, "C'est quoi, Overbound ?")[-1]["items"]
-    english = client.get("/suggestions", params={"lang": "en", "conversation": key}).json()
+    english = client.get("suggestions", params={"lang": "en", "conversation": key}).json()
     assert english == [find(item)[0]["en"] for item in items]
-    assert client.get("/suggestions", params={"lang": "en", "conversation": "gone"}).json() == suggest("en")
+    assert client.get("suggestions", params={"lang": "en", "conversation": "gone"}).json() == suggest("en")
 
 
 def test_suggestions_never_repeat_and_cover_everything():
@@ -293,15 +325,15 @@ def test_any_question_about_pay_gets_the_approved_answer():
 
 
 def test_tell_me_more_goes_on_with_the_same_subject(client):
-    key = client.post("/conversations", json={"lang": "fr"}).json()["id"]
+    key = client.post("conversations", json={"lang": "fr"}).json()["id"]
     on_topic = [q["fr_answer"] for q in unsaid([], "overbound")]
     texts = ["C'est quoi, Overbound ?"] + ["Tu peux développer ?", "Et après ?"] * 2
     assert [send(client, key, text)[0]["text"] for text in texts] == on_topic[:len(texts)]
-    assert send(client, client.post("/conversations", json={}).json()["id"], "Continue")[0]["text"] not in on_topic
+    assert send(client, client.post("conversations", json={}).json()["id"], "Continue")[0]["text"] not in on_topic
 
 
 def test_a_nod_goes_on_with_the_subject_in_the_language_of_the_page(client):
-    key = client.post("/conversations", json={"lang": "en"}).json()["id"]
+    key = client.post("conversations", json={"lang": "en"}).json()["id"]
     texts = [send(client, key, text)[0]["text"] for text in ("Ok", "React or Vue?", "Ok")]
     first, second, *_ = unsaid([], "competences")
     assert texts == [find("Okay", "en")[0]["en_answer"], second["en_answer"], first["en_answer"]]
@@ -314,10 +346,10 @@ def test_a_copy_of_an_approved_answer_is_given_word_for_word():
 
 
 def test_approved_answers_follow_the_rules(client):
-    facts = known([knowledge.read(path)["body"] for path in knowledge.KNOWLEDGE_DIR.glob("*.md")])
+    facts = known([sheet.passage for sheet in knowledge.sheets().values()])
     seen = set()
     for entry in ready():
-        assert "topic" not in entry or (knowledge.KNOWLEDGE_DIR / f"{entry['topic']}.md").exists()
+        assert "topic" not in entry or entry["topic"] in knowledge.sheets()
         for lang, other in (("fr", "en"), ("en", "fr")):
             text = entry[f"{lang}_answer"]
             assert question_language(text, other) == lang
@@ -327,21 +359,21 @@ def test_approved_answers_follow_the_rules(client):
                 assert find(wording, lang) == (entry, lang), "two entries share this question"
                 seen.add(wording)
     assert len(seen) > 100
-    assert client.get("/suggestions?lang=en").json() == suggest("en")
+    assert client.get("suggestions?lang=en").json() == suggest("en")
 
 
 def test_limits(client, monkeypatch):
-    key = client.post("/conversations", json={}).json()["id"]
-    assert client.post(f"/conversations/{key}/messages", json={"text": "x" * 501}).status_code == 422
+    key = client.post("conversations", json={}).json()["id"]
+    assert client.post(f"conversations/{key}/messages", json={"text": "x" * 501}).status_code == 422
     for _ in range(main.MAX_MESSAGES):
         last = send(client, key, "overbound")
     assert last[-1] == {"type": "suggestions", "items": []}
-    refused = client.post(f"/conversations/{key}/messages", json={"text": "overbound"})
+    refused = client.post(f"conversations/{key}/messages", json={"text": "overbound"})
     assert (refused.status_code, refused.json()["detail"]) == (429, "session_limit")
 
-    monkeypatch.setattr(main, "DAILY_CAP", main.usage["count"])
-    key = client.post("/conversations", json={}).json()["id"]
-    refused = client.post(f"/conversations/{key}/messages", json={"text": "overbound"})
+    monkeypatch.setattr(main, "DAILY_CAP", calls())
+    key = client.post("conversations", json={}).json()["id"]
+    refused = client.post(f"conversations/{key}/messages", json={"text": "overbound"})
     assert (refused.status_code, refused.json()["detail"]) == (429, "daily_limit")
     assert send(client, key, "Parle-moi de toi")[0]["text"] == ready()[0]["fr_answer"]
 

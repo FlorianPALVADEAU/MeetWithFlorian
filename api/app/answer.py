@@ -13,6 +13,7 @@ Search = Callable[[str], list[Source]]
 TARGETS = {"medal", "monitor", "certificates"}
 PATIENCE = 5  # seconds: after that, no second try
 SHOWN = 3  # sources under an answer: with more, nobody checks any
+CONTEXT = 0.5  # weight of the previous exchange when it ranks the sheets
 LIMITS = "adequation"  # the sheet for "do you fit?" and "what do you lack?"
 SHORT = 30  # words: a figure asked again may be said again
 SMALL_TALK = 45  # words: a longer reply tells facts
@@ -102,8 +103,8 @@ def retrieve(question: str, search: Search, history: list[dict]) -> list[Source]
     if not history:
         return found
     exchange = "\n".join(m["content"][0]["text"][:300] for m in history[-2:])
-    scores = {s.id: s.score for s in search(f"{exchange}\n{question}")}
-    return sorted(found, key=lambda s: max(s.score, scores[s.id]), reverse=True)
+    context = {s.id: s.score for s in search(exchange)}
+    return sorted(found, key=lambda s: s.score + CONTEXT * context[s.id], reverse=True)
 
 
 def cite(text: str, lang: Lang, cited: list[Source]) -> list[dict]:
@@ -122,7 +123,7 @@ def answer(question: str, lang: Lang, search: Search, model: Model, history: lis
     before = said(history)
     found = retrieve(question, search, history)
     # Sent with every question, the sheet about his limits makes the model apologise when nobody asked.
-    found = [s for i, s in enumerate(found) if s.id != LIMITS or (i < 2 and "?" in question)]
+    found = [s for i, s in enumerate(found) if s.id != LIMITS or (s.score and i < 2 and "?" in question)]
     keys = {s.id: s for s in found} | {s.title.lower(): s for s in found}
     note, texts, started = "", UNSUPPORTED, time.monotonic()
     for attempt in range(2 if found else 0):

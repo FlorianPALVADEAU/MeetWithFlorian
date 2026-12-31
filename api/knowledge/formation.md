@@ -2,6 +2,7 @@
 title: "Education"
 title_fr: "Formation"
 scene: certificates
+words: études étudié école diplôme cursus study studied school degree university
 ---
 Master's degree in Digital Engineering Management (French RNCP level 7), IIM La Défense, 2023 to 2025. Bachelor's degree in Digital Project Management (RNCP level 6), IIM, 2020 to 2023. Their names in French: "Master Manager de l'Ingénierie Numérique" and "Bachelor Chef de Projet Digital".
 

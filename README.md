@@ -5,14 +5,10 @@ This is a personal prototype. Current state: a 3D office around the conversation
 
 ## Run locally
 
-Needs uv, Node, and PostgreSQL with pgvector (`brew install postgresql@18 pgvector`).
+Needs uv and Node.
 
 ```bash
-PG=/opt/homebrew/opt/postgresql@18/bin
-$PG/initdb -D .pgdata -U meet --auth=trust        # once
-$PG/pg_ctl -D .pgdata -o "-p 5544 -c listen_addresses=127.0.0.1 -c unix_socket_directories=''" -l .pgdata/server.log start
-$PG/createdb -h 127.0.0.1 -p 5544 -U meet meet    # once
-cd api && uv sync && uv run python -m app.knowledge && uv run uvicorn app.main:app --reload
+cd api && uv sync && uv run uvicorn app.main:app --reload
 cd web && npm install && npm run dev
 ```
 
@@ -53,25 +49,28 @@ credit it: the credit is in the privacy window.
 `evidence.ts` holds what the page shows beside an answer: photos, links to
 the projects, and the links that verify the certificates.
 
-Set `SITE_URL` (such as `https://meet.palvadeau.ch`) when you build the page: shared links, `robots.txt` and
-`sitemap.xml` need its public address. `web/public/share.jpg` is the image of a shared link.
+`web/public/share.jpg` is the image of a shared link. The public address in shared links, `robots.txt` and `sitemap.xml`
+is the production domain of the Vercel project.
 
 With the "reduce motion" setting of the system, nothing moves by itself.
 
 ## Knowledge
 
-`knowledge/<id>.md` is the only indexed content, so put nothing private there. Write it in English only: the model
-answers in the language of the question. Front matter: `title`, optional `title_fr`, `scene` (medal, monitor,
-certificates) and `link`. Each `##` section is a chunk. After a change, run `uv run python -m app.knowledge`: only
-changed files are embedded. Embeddings run locally at no cost (`intfloat/multilingual-e5-large`, about 2.2 GB,
-downloaded on first run to
-`~/.cache/fastembed`, or to `FASTEMBED_CACHE_PATH`).
-Changing `EMBEDDING_MODEL` or `EMBEDDING_DIM` in `api/app/knowledge.py` needs a full re-index: drop the `chunks` and
-`documents` tables (`DROP TABLE chunks, documents;`) in both databases, then run the command again.
+`api/knowledge/<id>.md` is the only content the AI knows, so put nothing private there. Write it in English only: the
+model answers in the language of the question. Front matter: `title`, optional `title_fr`, `scene` (medal, monitor,
+certificates), `link`, and `words`. Restart the API after a change.
+
+Every sheet goes to the model with each question, the closest first. `search` in `api/app/knowledge.py` ranks them with
+BM25, a word count that gives rare words more weight. The approved questions and answers bring the French words that the
+sheets do not have. When a question still misses its sheet, add what visitors say to `words`, in both languages.
+
+An embedding model (2.2 GB) and pgvector did this before. On the 56 free questions of the evaluation that have a clear
+subject, the right sheet was in the first three 54 times with them, and is 55 times now. Those questions also served to
+choose the `words`, so the real gap may be a little different.
 
 ## Approved answers
 
-`knowledge/answers.yaml` holds the ready-made questions and their answers, in French and English. The page offers three
+`api/knowledge/answers.yaml` holds the ready-made questions and their answers, in French and English. The page offers three
 of them at the start and after each answer, so a visitor can hold the whole conversation without typing. They are served
 word for word, at once, without calling the model. The rules are at the top of the file, and `uv run pytest` checks them.
 Keep more than 20 questions, the message limit of a session. Edits are live without a restart.
@@ -86,42 +85,34 @@ not know.
 ## Test
 
 ```bash
-$PG/createdb -h 127.0.0.1 -p 5544 -U meet meet_test   # once
 cd api && uv run pytest
 ```
 
-## Deploy the API
+## Deploy
 
-A push to `main` that changes the API or the sheets runs the tests, builds the image, then deploys that commit over SSH
-(`.github/workflows/api.yml`). If the new version does not start, the server goes back to the previous one. Nothing is
-deployed until the `DEPLOY_HOST` variable exists.
+One Vercel project holds the page and the API (`vercel.json`): `/api/` goes to FastAPI, the rest to Next.js. A push to
+`main` deploys both. The free plan is enough. Conversations and counters live in a Redis database, because two requests
+can reach two processes. Without `REDIS_URL`, the API uses its own memory on a computer, and refuses to start on Vercel.
 
-The server needs Docker with Compose, 4 GB of memory, 20 GB of disk, ports 80 and 443 open, and a domain that points to
-it. `compose.yaml` runs the API, Postgres and Caddy, which handles HTTPS and refuses any call without `API_KEY`.
+1. In AWS, create an IAM user whose only policy is `api/bedrock-policy.json`, then an access key for it.
+2. In Vercel, import this repository. Keep the root directory at the root of the repository, and choose the "Services"
+   preset if Vercel asks.
+3. In Storage, create an Upstash Redis database (free plan, Frankfurt) and connect it to the project: it sets `REDIS_URL`.
+4. Add the environment variables:
 
-1. In AWS, create an IAM user whose only policy is `deploy/bedrock-policy.json`, then an access key for it.
-2. On the server, create a `deploy` user in the `docker` group. As that user:
+   | Name | Value |
+   | --- | --- |
+   | `MODEL_PROVIDER` | `bedrock` |
+   | `AWS_REGION` | `eu-north-1` |
+   | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | the key of step 1 |
+   | `API_KEY` | any long secret: `openssl rand -hex 32` |
 
-   ```bash
-   git clone https://github.com/FlorianPALVADEAU/MeetWithFlorian.git ~/meet-florian && cd ~/meet-florian
-   cp .env.example .env && chmod 600 .env    # then fill it in
-   deploy/deploy.sh "$(git rev-parse HEAD)"  # the first start downloads the embedding model: allow 15 minutes
-   ```
-
-3. Create a key for GitHub with `ssh-keygen -t ed25519 -N "" -f github-deploy`. Add the public half to
-   `~/.ssh/authorized_keys` of `deploy`, limited to the deploy script:
-
-   ```
-   command="/home/deploy/meet-florian/deploy/deploy.sh",restrict ssh-ed25519 AAAA...
-   ```
-
-4. In the settings of the GitHub repository, add the secret `DEPLOY_SSH_KEY` (the private half) and the variables
-   `DEPLOY_KNOWN_HOSTS` (output of `ssh-keyscan <host>`) and `DEPLOY_HOST`. The next push deploys.
-5. In the portfolio, set `CHAT_API_URL` (`https://` and the domain) and `CHAT_API_KEY` (the same value as `API_KEY`),
+5. Deploy again, then add the domain.
+6. In the portfolio, set `CHAT_API_URL` (`https://`, the domain, `/api`) and `CHAT_API_KEY` (the value of `API_KEY`),
    then redeploy it.
 
-A deployment interrupts the chat for a few seconds, longer when sheets changed, and ends the open conversations. The
-first question that reaches the model afterwards waits for the embedding model to load.
+One visitor can send 40 requests in 10 minutes. The portfolio limits its own visitors, who all arrive from its server:
+`API_KEY` lets its calls through.
 
 ## Known limits
 
@@ -133,4 +124,3 @@ first question that reaches the model afterwards waits for the embedding model t
 - A new AWS account has a low Bedrock quota: two conversations at once are enough to exceed it. Ask for an increase
   before going live.
 - The CV link follows the language of the page, but palvadeau.ch serves the same French PDF for every language.
-- Sessions and usage counters are in memory and reset on restart.

@@ -1,39 +1,33 @@
-"""Ingestion and retrieval. Adding knowledge = adding a markdown file, then re-running ingestion.
+"""The sheets Florian's AI knows, and their ranking. Adding knowledge = adding a markdown file.
 
-knowledge/<source id>.md is the public allowlist: nothing else is ever indexed. It is written in English only;
-the embedding model matches questions in other languages and the language model translates its answer.
+knowledge/<source id>.md is the public allowlist: nothing else is ever read. It is written in English only; the
+language model translates its answer.
 """
-import hashlib
-import os
+import math
 import re
-from dataclasses import dataclass
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
-from threading import Lock
 from typing import Literal
 
-import psycopg
 import yaml
 
 Lang = Literal["fr", "en"]
 
-KNOWLEDGE_DIR = Path(__file__).parents[2] / "knowledge"
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://meet@127.0.0.1:5544/meet")
-# Retrieval-trained multilingual model: French questions find English sheets (MiniLM paraphrase model did not).
-# Local, free, ~2.2 GB on first download. Changing it needs a re-index: see README.
-EMBEDDING_MODEL = "intfloat/multilingual-e5-large"
-EMBEDDING_DIM = 1024
+KNOWLEDGE_DIR = Path(__file__).parents[1] / "knowledge"
 
-SCHEMA = f"""
-CREATE EXTENSION IF NOT EXISTS vector;
-CREATE TABLE IF NOT EXISTS documents (
-    source_id text PRIMARY KEY, title text NOT NULL, body text NOT NULL,
-    scene text, link text, hash text NOT NULL);
-ALTER TABLE documents ADD COLUMN IF NOT EXISTS title_fr text;
-CREATE TABLE IF NOT EXISTS chunks (
-    source_id text REFERENCES documents ON DELETE CASCADE, content text NOT NULL,
-    embedding vector({EMBEDDING_DIM}) NOT NULL);
-"""
+STEM = 7  # letters: "certifications" and "certified" become one word, in French and in English
+ASKED = 2  # a word of a question counts twice: it is how visitors ask, the sheet is only how it is told
+SATURATION, LENGTH = 1.5, 0.5  # the usual k1 and b of BM25
+# Too common to tell a subject.
+COMMON = set(
+    "le la les l d des du de un une et est es il elle tu je j m t s c n qu son sa ses ton ta tes mon ma mes quel quelle "
+    "quels quelles ou quand comment pourquoi qui que quoi chez avec pour pas sur dans ce cette on a as ai au aux en y se "
+    "si plus par vous votre vos nous the an and is are he she you your his her i my me we our what which where when who "
+    "how why does do did can could would have has had was were at in for with of about to it its this that they their any "
+    "from by be or not".split())
 
 
 @dataclass(frozen=True)
@@ -45,89 +39,53 @@ class Source:
     link: str | None = None  # public proof shown next to the answer
     title_fr: str | None = None
     score: float = 1.0
+    words: str = ""  # what visitors say about it, in both languages, when the sheet uses other words
 
 
-# By default the model goes to the temporary folder, which macOS empties: 2.2 GB to download again.
-MODEL_DIR = os.getenv("FASTEMBED_CACHE_PATH") or str(Path.home() / ".cache/fastembed")
-_loading = Lock()
+def read(path: Path) -> Source:
+    _, front, body = path.read_text(encoding="utf-8").split("---", 2)
+    return Source(id=path.stem, passage=body.strip(), **yaml.safe_load(front))
 
 
 @cache
-def _load_embedder():
-    from fastembed import TextEmbedding
-
-    return TextEmbedding(EMBEDDING_MODEL, cache_dir=MODEL_DIR)
+def sheets() -> dict[str, Source]:
+    return {path.stem: read(path) for path in sorted(KNOWLEDGE_DIR.glob("*.md"))}
 
 
-def _embedder():
-    with _loading:  # questions that arrive together must not each load it
-        return _load_embedder()
+def _words(text: str) -> list[str]:
+    plain = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
+    return [word[:STEM] for word in re.findall(r"[a-z0-9]+", plain) if word not in COMMON]
 
 
-def embed(texts: list[str], role: str) -> list[str]:
-    """Vectors in pgvector's text format. e5 models expect a `query: ` or `passage: ` prefix."""
-    prefix = "query: " if role == "query" else "passage: "
-    return [str(v.tolist()) for v in _embedder().embed([prefix + t for t in texts])]
+@cache
+def _index() -> dict[str, Counter]:
+    """The words of each subject. The approved questions and answers bring the French that the sheets do not have."""
+    from .suggestions import ready, wordings
+
+    index = {}
+    for sheet in sheets().values():
+        entries = [e for e in ready() if e.get("topic") == sheet.id]
+        asked = [sheet.words, *(w for e in entries for lang in ("fr", "en") for w in wordings(e, lang))]
+        told = [sheet.title, sheet.title_fr or "", sheet.passage, *(e[f"{k}_answer"] for e in entries for k in ("fr", "en"))]
+        index[sheet.id] = Counter(_words(" ".join(told)) + ASKED * _words(" ".join(asked)))
+    return index
 
 
-def split(title: str, body: str) -> list[str]:
-    """One chunk per `##` section, each prefixed by the document title to keep its context."""
-    return [f"{title}\n{part.strip()}" for part in re.split(r"(?m)^(?=## )", body) if part.strip()]
-
-
-def read(path: Path) -> dict:
-    _, front, body = path.read_text(encoding="utf-8").split("---", 2)
-    meta = yaml.safe_load(front)
-    return {
-        "source_id": path.stem, "title": meta["title"], "body": body.strip(),
-        "scene": meta.get("scene"), "link": meta.get("link"), "title_fr": meta.get("title_fr"),
-        "hash": hashlib.sha256(path.read_bytes() + EMBEDDING_MODEL.encode()).hexdigest(),
-    }
-
-
-def ingest(url: str = DATABASE_URL, directory: Path = KNOWLEDGE_DIR) -> dict[str, int]:
-    """Idempotent sync: embeds only new or changed files, removes deleted ones. One transaction."""
-    docs = {d["source_id"]: d for d in map(read, sorted(directory.glob("*.md")))}
-    with psycopg.connect(url) as db:
-        db.execute(SCHEMA)
-        known = dict(db.execute("SELECT source_id, hash FROM documents").fetchall())
-        changed = [d for key, d in docs.items() if known.get(key) != d["hash"]]
-        removed = [key for key in known if key not in docs]
-        for key in removed + [d["source_id"] for d in changed]:
-            db.execute("DELETE FROM documents WHERE source_id = %s", (key,))
-        for d in changed:
-            db.execute(
-                "INSERT INTO documents (source_id, title, title_fr, body, scene, link, hash) VALUES"
-                " (%(source_id)s, %(title)s, %(title_fr)s, %(body)s, %(scene)s, %(link)s, %(hash)s)", d)
-            parts = split(d["title"], d["body"])
-            for content, vector in zip(parts, embed(parts, "passage")):
-                db.execute("INSERT INTO chunks VALUES (%s, %s, %s::vector)",
-                           (d["source_id"], content, vector))
-    return {"indexed": len(changed), "removed": len(removed), "unchanged": len(docs) - len(changed)}
-
-
-def search(question: str, url: str = DATABASE_URL) -> list[Source]:
-    """Every source, the closest to the question first, whatever its language.
+def search(question: str) -> list[Source]:
+    """Every sheet, the closest to the question first. The best score is 1; without a word in common, all are 0.
 
     Nothing is filtered out: all the sheets together are about 4,500 tokens, and a missing sheet makes the model say
     "I don't know". Limit the list when they no longer fit in a prompt.
     """
-    vector = embed([question], "query")[0]
-    with psycopg.connect(url) as db:
-        rows = db.execute(
-            """SELECT c.source_id, d.title, string_agg(c.content, E'\n' ORDER BY c.embedding <=> %(v)s::vector),
-                      d.scene, d.link, d.title_fr, max(1 - (c.embedding <=> %(v)s::vector)) AS score
-               FROM chunks c JOIN documents d USING (source_id)
-               GROUP BY c.source_id, d.source_id ORDER BY score DESC""", {"v": vector}).fetchall()
-    return [Source(*row) for row in rows]
-
-
-def document(source_id: str, url: str = DATABASE_URL) -> Source | None:
-    with psycopg.connect(url) as db:
-        row = db.execute("SELECT source_id, title, body, scene, link, title_fr FROM documents WHERE source_id = %s",
-                         (source_id,)).fetchone()
-    return row and Source(*row)
-
-
-if __name__ == "__main__":
-    print(ingest())
+    index = _index()
+    average = sum(words.total() for words in index.values()) / len(index)
+    scores = dict.fromkeys(index, 0.0)
+    for word in set(_words(question)):
+        holders = [key for key in index if index[key][word]]
+        rarity = math.log(1 + (len(index) - len(holders) + 0.5) / (len(holders) + 0.5))
+        for key in holders:
+            count, size = index[key][word], index[key].total() / average
+            scores[key] += rarity * count * (SATURATION + 1) / (count + SATURATION * (1 - LENGTH + LENGTH * size))
+    best = max(scores.values()) or 1
+    return sorted((replace(sheets()[key], score=score / best) for key, score in scores.items()),
+                  key=lambda sheet: sheet.score, reverse=True)

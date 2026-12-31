@@ -37,7 +37,7 @@ export const TEXT = {
       title: "Confidentialité",
       text: [
         "Cette page est un projet personnel de Florian Palvadeau, qui en est responsable.",
-        "Les questions restent en mémoire pendant la conversation. Elles sont effacées après 30 minutes sans activité, ou tout de suite avec « Recommencer ». Elles ne sont ni archivées, ni relues.",
+        "La conversation est gardée le temps de l'échange, dans une base de données temporaire. Elle est effacée après 30 minutes sans activité, ou tout de suite avec « Recommencer ». Elle n'est ni archivée, ni relue. Votre adresse IP y est gardée 10 minutes, seulement pour limiter les abus.",
         "Les questions proposées ont une réponse déjà écrite. Une autre question peut être envoyée, avec le début de la conversation, à un modèle de langage sur Amazon Bedrock, dans l'Union européenne. Mieux vaut ne pas y écrire d'informations personnelles.",
         "La page n'utilise ni cookie, ni mesure d'audience.",
       ],
@@ -85,7 +85,7 @@ export const TEXT = {
       title: "Privacy",
       text: [
         "This page is a personal project of Florian Palvadeau, who is responsible for it.",
-        "Questions stay in memory during the conversation. They are deleted after 30 minutes without activity, or at once with \"Start again\". They are neither archived nor read.",
+        "The conversation is kept while you talk, in a temporary database. It is deleted after 30 minutes without activity, or at once with \"Start again\". It is neither archived nor read. Your IP address is kept there for 10 minutes, only to limit abuse.",
         "The suggested questions have an answer that is already written. Any other question may be sent, with the conversation so far, to a language model on Amazon Bedrock, in the European Union. It is better not to type personal information.",
         "The page uses no cookies and no audience measurement.",
       ],
