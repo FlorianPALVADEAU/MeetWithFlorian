@@ -1,7 +1,7 @@
 # Meet Florian
 
-Conversational portfolio: ask a question about Florian's background and see the public sheet that supports the answer.
-This is a personal prototype. Current state: a chat page in French and English. The 3D desk is not built yet.
+Conversational portfolio: ask a question about Florian's background. Every answer comes from public sheets.
+This is a personal prototype. Current state: a 3D office around the conversation, in French and English.
 
 ## Run locally
 
@@ -26,13 +26,46 @@ To use Amazon Bedrock (on demand, pay per token), configure AWS credentials, the
 `MODEL_PROVIDER=bedrock`. Optional: `AWS_REGION` (eu-north-1), `BEDROCK_MODEL_ID` (eu.amazon.nova-lite-v1:0),
 `DAILY_MESSAGE_CAP` (200). The `eu.` profile can route requests to other EU regions.
 
+## 3D scene
+
+`web/app/[lang]/scene` shows an office in Geneva at the end of the day. It loads after the page. Without WebGL, the
+portrait takes its place and the conversation works the same.
+
+- `room.tsx`: the walls, the window, the furniture and their positions, in metres.
+- `desk.tsx`: the objects drawn in code. A click on the screen, the medal or the certificates asks the question set in
+  `text.ts`.
+- `stage.tsx`: the light and the camera. It frames the scene in the space that the conversation leaves free, and moves
+  towards the `scene` of the first sheet cited. With little room, on a phone, it frames only the character.
+- `play.ts`: the pace of the text (`WORD`) and the shapes of the mouth.
+- `florian.tsx`: the character. He blinks, looks up while the answer is prepared, moves his mouth
+  while the text appears, and looks at the object he talks about.
+
+The character is a drawing, not a 3D model. `web/public/florian` holds the drawing without its irises, one iris, and a
+depth image that gives it a relief, so the head can turn by about 10°. The shader draws the eyes, the eyelids and the
+inside of the mouth from curves measured on the drawing: a new drawing needs new curves.
+
+Credits: furniture and textures from [Poly Haven](https://polyhaven.com) (CC0), compressed with
+`gltf-transform optimize`. View:
+["Jet d'eau - Mont Blanc"](https://commons.wikimedia.org/wiki/File:Jet_d%27eau_-_Mont_Blanc.jpg) by lilo9948,
+CC BY-SA 4.0, cropped, with the foreground raised. The modified photo keeps this licence, and the page must
+credit it: the credit is in the privacy window.
+
+`evidence.ts` holds what the page shows beside an answer: photos, links to
+the projects, and the links that verify the certificates.
+
+Set `SITE_URL` (such as `https://meet.palvadeau.ch`) when you build the page: shared links, `robots.txt` and
+`sitemap.xml` need its public address. `web/public/share.jpg` is the image of a shared link.
+
+With the "reduce motion" setting of the system, nothing moves by itself.
+
 ## Knowledge
 
 `knowledge/<id>.md` is the only indexed content, so put nothing private there. Write it in English only: the model
 answers in the language of the question. Front matter: `title`, optional `title_fr`, `scene` (medal, monitor,
 certificates) and `link`. Each `##` section is a chunk. After a change, run `uv run python -m app.knowledge`: only
 changed files are embedded. Embeddings run locally at no cost (`intfloat/multilingual-e5-large`, about 2.2 GB,
-downloaded on first run).
+downloaded on first run to
+`~/.cache/fastembed`, or to `FASTEMBED_CACHE_PATH`).
 Changing `EMBEDDING_MODEL` or `EMBEDDING_DIM` in `api/app/knowledge.py` needs a full re-index: drop the `chunks` and
 `documents` tables (`DROP TABLE chunks, documents;`) in both databases, then run the command again.
 
