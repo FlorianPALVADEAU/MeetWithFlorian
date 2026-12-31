@@ -47,6 +47,8 @@ export const TEXT = {
     verify: "Vérifier",
     code: "code",
     restart: "Recommencer",
+    enlarge: "Agrandir la conversation",
+    menu: "Menu",
     retry: "Réessayer",
     over: "On a bien discuté ! Cette conversation est arrivée au bout. Le vrai Florian peut prendre la suite.",
     failures: {
@@ -95,6 +97,8 @@ export const TEXT = {
     verify: "Verify",
     code: "code",
     restart: "Start again",
+    enlarge: "Enlarge the conversation",
+    menu: "Menu",
     retry: "Try again",
     over: "That was a good talk! This conversation has reached its end. The real Florian can take it from here.",
     failures: {
