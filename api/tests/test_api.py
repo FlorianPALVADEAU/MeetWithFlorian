@@ -69,6 +69,10 @@ def test_one_visitor_cannot_use_up_what_all_share(client, monkeypatch):
     assert ask("2.2.2.2") == 201
     assert ask("1.1.1.1", Authorization="Bearer wrong") == 429
     assert ask("1.1.1.1", Authorization="Bearer secret") == 201
+    # The portfolio names its visitors, who share the limit wherever they come from. Without the key, nobody can.
+    portfolio = {"Authorization": "Bearer secret", "X-Visitor": "3.3.3.3"}
+    assert [ask("8.8.8.8", **portfolio) for _ in range(3)] == [201, 201, 429]
+    assert ask("1.1.1.1", **{"X-Visitor": "4.4.4.4"}) == 429
 
 
 def test_memory_forgets_on_time(monkeypatch):
